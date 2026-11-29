@@ -29,7 +29,7 @@ var migrationSaver = PostgresSaver.builder()
 4. **切换写格式。** 调用 `migrationSaver.activateCheckpointV1Writes()`。数据库等待在途检查点写入结束，切换为 `checkpoint-v1` 并拒绝后续旧格式写入。这一步是单向的。切换前可继续运行裸 state 兼容的应用版本，切换后的应用回退版本也必须能读写 `checkpoint-v1`。
 5. **按键灰度。** 先选少量线程启用外置，再启用 Delta 或临时值。验证旧线程恢复、并行审批、历史分叉以及大键未被访问时的正文读取指标。正文回收保持观测，确认保留策略后再启用物理删除。
 
-对其他持久化 saver，升级后的读取路径可识别已发布的裸 state。数据库协调的滚动写格式切换属于 PostgreSQL，其他 saver 请在切换写入方前完成各读端升级并排空旧写入方。
+使用 MySQL 时，参见[事务模式的启用和切换](mysql-checkpoint.md)。其他持久化 saver 的升级读取路径也可识别已发布的裸 state。切换写入方前请完成读端升级并排空旧写入方。
 
 ## 多实例与开关
 
