@@ -7,6 +7,8 @@ description: "配置检查点器，理解状态快照、新一轮执行和断点
 
 检查点器按 `threadId` 保存图状态及执行位置。同一个图可以服务多个会话，每个会话使用业务方可稳定重用的 ID。
 
+使用 PostgreSQL 时，可以[按键外置大对象、记录增量或配置运行时临时值](/docs/frameworks/graph-core/core/postgresql-checkpoint)。已有数据库请参见[滚动升级与运维](/docs/frameworks/graph-core/core/postgresql-checkpoint-migration)。
+
 ## 配置检查点
 
 示例使用 `MemorySaver`，并在 `review` 节点前暂停。需要跨进程保存时，可选择 `FileSystemSaver` 或 [RedisSaver](../examples/checkpoint-redis.md)。文件目录或 Redis 实例需要在恢复时继续可用。
