@@ -49,7 +49,7 @@ ReactAgent 的核心执行流程：
 
 ### Model（模型）
 
-Model 是 Agent 的推理引擎。Spring AI Alibaba 支持多种配置方式。
+Model 是 Agent 的推理引擎。将 Spring Boot 配置的 `ChatModel` 传给 `ReactAgent.builder().model(...)`。安装和配置凭证见 [DashScope](/integration/chatmodels/dashScope)、[OpenAI](/integration/chatmodels/openai-chat)、[Claude](/integration/chatmodels/more/anthropic-chat) 和 [模型选型](/integration/chatmodels/comparison)。
 
 #### 基础模型配置
 

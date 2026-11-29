@@ -473,6 +473,8 @@ ReactAgent agent = ReactAgent.builder()
 
 根据任务复杂度、运行时标识或用户偏好选择模型时，用 `ModelRoutingPolicy` 注册目标和各自的预算。选择器返回已注册的路由名，框架在同一请求链上调用目标模型。[模型容量、路由与回退配置](#capacity-routing-fallback)
 
+同一模型反复接收稳定的系统提示、工具定义或长文档时，可在适配器上配置服务端提示词缓存。[DashScope 缓存](/integration/chatmodels/dashScope#prompt-caching) · [OpenAI 缓存](/integration/chatmodels/openai-chat#prompt-caching) · [Claude 缓存](/integration/chatmodels/more/anthropic-chat#prompt-caching) · [Gemini 上下文缓存](/integration/chatmodels/more/google-genai-chat#context-caching)
+
 ### 响应格式（Response Format）
 
 使用结构化输出控制模型响应格式。

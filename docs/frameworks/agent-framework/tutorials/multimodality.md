@@ -13,6 +13,8 @@ description: 用 ReactAgent 处理媒体输入、调用多模态工具并交付�
 
 使用 DashScope HTTP Starter 时可用下列配置启动视觉模型。示例使用实际接受图片的模型。换用其他模型时检查多模态端点、工具调用和媒体格式。若只调用下例中的视觉 Agent，无需为它配置工具。
 
+输入和输出模态见 [DashScope](/integration/chatmodels/dashScope#multimodal)、[OpenAI](/integration/chatmodels/openai-chat#multimodal)、[Claude](/integration/chatmodels/more/anthropic-chat#multimodal) 和 [Gemini](/integration/chatmodels/more/google-genai-chat#multimodal)。
+
 ```yaml
 spring:
   ai:

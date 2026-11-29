@@ -9,4 +9,4 @@ spring.ai.anthropic.base-url=https://api.minimax.io/anthropic
 spring.ai.anthropic.chat.model=MiniMax-M3
 ```
 
-构造 [ChatClient](../../chatclient.md) 后按常规方式使用。工具、流式输出和多模态需按当前 MiniMax 模型及 API 的支持范围启用。参见 [Spring AI MiniMax 接入](https://docs.spring.io/spring-ai/reference/api/chat/minimax-chat.html) 和 [MiniMax Anthropic 兼容 API](https://platform.minimax.io/docs/api-reference/text-anthropic-api)。
+用 [Anthropic 适配器](anthropic-chat.md) 的调用方式发送同步、流式和工具请求。提示词缓存、多模态和结构化输出等能力按所选 MiniMax 模型与端点核对。[Spring AI MiniMax 接入](https://docs.spring.io/spring-ai/reference/api/chat/minimax-chat.html) · [MiniMax Anthropic 兼容 API](https://platform.minimax.io/docs/api-reference/text-anthropic-api)

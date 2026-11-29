@@ -31,7 +31,7 @@ spring:
         temperature: 0.5
 ```
 
-[DashScope HTTP 与 SDK 选项](/integration/chatmodels/dashScope) · [其他提供商](/integration/chatmodels/comparison)
+也可注入其他提供商的 `ChatModel`。各指南列出 starter、认证配置与模型支持的选项。[百炼 DashScope](/integration/chatmodels/dashScope) · [OpenAI Chat Completions](/integration/chatmodels/openai-chat) · [OpenAI Responses](/integration/chatmodels/openai-responses) · [Anthropic Claude](/integration/chatmodels/more/anthropic-chat) · [Google Gemini](/integration/chatmodels/more/google-genai-chat) · [模型选型](/integration/chatmodels/comparison)
 
 ## Prompt、选项与请求覆盖
 
@@ -99,7 +99,7 @@ Flux<ChatResponse> events = chatClient.prompt("Summarize the topic")
 
 应用只在实际需要的一条流上发起请求。使用 `ChatModel.stream(Prompt)` 时，分片可以携带部分消息块或只有元数据。需要完整消息和最终用量时，聚合这条流，详见 [消息与流式聚合](messages.md#流式参数与聚合)。对话历史由应用或 [Session Memory](memory.md) 提供。多轮调用要保留系统消息、用户消息、助手内容与对应的工具结果。
 
-Spring AI 2.1 的 OpenAI starter 可通过 `spring.ai.openai.chat.api=responses` 选择 Responses API。接入支持的提供商和模型后，可使用其托管工具和加密推理回放。应用应保留原始 Message Parts。详见 [OpenAI Responses](/integration/chatmodels/openai-chat#responses-api)。
+Spring AI 2.1 的 OpenAI starter 可通过 `spring.ai.openai.chat.api=responses` 选择 Responses API。接入支持的提供商和模型后，可使用其托管工具和加密推理回放。应用应保留原始 Message Parts。[OpenAI Responses](/integration/chatmodels/openai-responses)
 
 ## 使用 DecisionModel 分类和路由
 

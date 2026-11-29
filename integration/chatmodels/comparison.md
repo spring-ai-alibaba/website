@@ -1,15 +1,23 @@
 # Chat Models 对比
 
-下表以 Spring AI 2.1 的接口为基准。媒体类型、工具调用及输出格式还取决于所用模型、API 端点和账号权限。原生 JSON 模式和 JSON Schema 约束有各自的能力要求，相关用法见 [结构化输出](../chatclient.md) 和 [Spring AI 原生结构化输出参考](https://docs.spring.io/spring-ai/reference/api/structured-output/native.html)。
+先选择模型所在的服务与协议，然后按 [版本与依赖](/docs/versions) 导入 BOM，添加接入指南列出的 starter，并设置 `spring.ai.model.chat`。应用可继续通过 `ChatClient` 或 `ReactAgent` 使用配置好的 `ChatModel`。
+
+- **百炼模型**走 [原生 DashScope](dashScope.md) 或 [百炼 OpenAI 兼容端点](openai-compatible.md)，由具体模型的 API 支持范围决定。
+- **托管模型**可直连 [OpenAI](openai-chat.md)、[Anthropic](more/anthropic-chat.md) 或 [Google GenAI](more/google-genai-chat.md)，也可使用已部署在 [Azure / Microsoft Foundry](more/azure-openai-chat.md) 或 [Amazon Bedrock](more/bedrock-converse.md) 的模型。
+- **本地模型**可通过 [Ollama](ollama-chat.md)、[Docker Model Runner](more/dmr-chat.md) 或其他 [OpenAI 兼容服务](openai-compatible.md) 接入。
+
+下表以 Spring AI 2.1 系列为基准。每行表示适配器可以处理的能力，实际情况取决于所用模型、API 端点和账号权限。使用 Agent 原生结构化输出时，同时核对模型是否接受 JSON Schema。[Spring AI 原生结构化输出参考](https://docs.spring.io/spring-ai/reference/api/structured-output/native.html)
 
 | 接入 | 主要输入 | 工具调用 | 流式响应 | 备注 |
 | --- | --- | --- | --- | --- |
 | [Anthropic Claude](more/anthropic-chat.md) | 文本、PDF、图像 | 支持 | 支持 | Anthropic API |
+| [DashScope](dashScope.md) | 文本、图像、音频、视频 | 支持 | 支持 | 百炼原生端点，Extensions 提供 HTTP 和 SDK |
 | [DeepSeek OpenAI 兼容端点](https://docs.spring.io/spring-ai/reference/api/chat/deepseek-chat.html) | 文本 | 支持 | 支持 | 参见 [原生 DeepSeek 接入](deepseek-chat.md) |
 | [Google GenAI](more/google-genai-chat.md) | 文本、PDF、图像、音频、视频 | 支持 | 支持 | Gemini Developer API 或 Vertex AI |
 | [Groq](more/groq-chat.md) | 文本、图像 | 支持 | 支持 | OpenAI 兼容端点 |
 | [Mistral AI](more/mistralai-chat.md) | 文本、图像、音频 | 支持 | 支持 | 模型能力随端点而异 |
 | [MiniMax](more/minimax-chat.md) | 文本、图像 | 支持 | 支持 | Anthropic 兼容端点 |
+| [Moonshot Kimi](more/moonshot-chat.md) | 按所选模型 | 支持 | 支持 | Moonshot OpenAI 兼容端点或百炼 |
 | [NVIDIA](more/nvidia-chat.md) | 文本、图像 | 支持 | 支持 | OpenAI 兼容端点 |
 | [Ollama](ollama-chat.md) | 文本、图像 | 支持 | 支持 | 可本地部署 |
 | [OpenAI Chat Completions](openai-chat.md) | 文本、图像、音频 | 支持 | 支持 | 支持文本和音频输出，可接部分兼容端点 |
@@ -28,7 +36,7 @@
 
 | 旧接入 | 2.1.x 入口 |
 | --- | --- |
-| Vertex AI Gemini Chat | [Google GenAI 的 Vertex AI 模式](gemini-chat.md) |
+| Vertex AI Gemini Chat | [Google GenAI 的 Vertex AI 模式](more/google-vertexai.md) |
 | 独立 Azure OpenAI、OpenAI SDK | [Azure / Microsoft Foundry](more/azure-openai-chat.md) 与 [统一 OpenAI 模块](more/openai-sdk-chat.md) |
 | 独立 MiniMax | [Anthropic 兼容模式](more/minimax-chat.md) |
 | Hugging Face、OCI GenAI、千帆、智谱 | 各自的 [Hugging Face](more/huggingface.md)、[OCI](more/oci-genai/cohere-chat.md)、[千帆](../multimodals/image/qianfan-image.md)、[智谱](more/zhipuai-chat.md) 迁移说明 |
