@@ -7,7 +7,7 @@ description: "配置检查点器，理解状态快照、新一轮执行和断点
 
 检查点器按 `threadId` 保存图状态及执行位置。同一个图可以服务多个会话，每个会话使用业务方可稳定重用的 ID。
 
-使用 PostgreSQL 时，可以[按键外置大对象、记录增量或配置运行时临时值](/docs/frameworks/graph-core/core/postgresql-checkpoint)。已有数据库请参见[滚动升级与运维](/docs/frameworks/graph-core/core/postgresql-checkpoint-migration)。
+使用 PostgreSQL 时，可以[按键外置大对象、记录增量或配置运行时临时值](/docs/frameworks/graph-core/core/postgresql-checkpoint)。已有数据库请参见[滚动升级与运维](/docs/frameworks/graph-core/core/postgresql-checkpoint-migration)。MySQL 8.0 可以[开启事务检查点、正文外置和增量](/docs/frameworks/graph-core/core/mysql-checkpoint)。
 
 ## 配置检查点
 

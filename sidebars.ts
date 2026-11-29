@@ -68,6 +68,7 @@ const sidebars: SidebarsConfig = {
             'frameworks/graph-core/core/persistence',
             'frameworks/graph-core/core/postgresql-checkpoint',
             'frameworks/graph-core/core/postgresql-checkpoint-migration',
+            'frameworks/graph-core/core/mysql-checkpoint',
             'frameworks/graph-core/core/streaming',
           ],
         },

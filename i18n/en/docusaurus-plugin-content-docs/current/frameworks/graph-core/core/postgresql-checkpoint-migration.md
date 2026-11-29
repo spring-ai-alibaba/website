@@ -29,7 +29,7 @@ For an **existing database**, use the same schema and serialization settings thr
 4. **Switch to checkpoint-v1.** Call `migrationSaver.activateCheckpointV1Writes()`. PostgreSQL drains in-flight checkpoint writes, switches the schema's write format, and rejects later legacy-format writes. This transition is one-way. Application rollback after activation requires a build that can read and write `checkpoint-v1`.
 5. **Enable features by key.** Start with offloading for a small set of threads. Validate old-thread recovery, parallel approvals, historical forks, and cold resumes that leave large values unread. Keep blob GC in observation mode until the retention policy has been verified.
 
-Upgraded readers for the other persistent savers recognize published bare state. The shared write-format switch applies to PostgreSQL. For other savers, upgrade all readers and drain old writers before starting versioned writers.
+For MySQL, see [activating transactional checkpoint writes](mysql-checkpoint.md). Upgraded readers for other persistent savers also recognize published bare state. Upgrade all readers and drain old writers before starting versioned writers.
 
 ## Concurrent instances and feature flags
 
