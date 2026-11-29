@@ -21,7 +21,7 @@ interface AnnouncementBarProps {
 export default function AnnouncementBar({
   content = (
     <span>
-      Spring AI Alibaba 2.1.0.0 已发布，适配 Spring AI 2.1.0。
+      Spring AI Alibaba 2.1.0.1 支持大检查点优化与存量滚动迁移。
       <Link to="/docs/release-highlights">查看新特性与迁移指南</Link>
     </span>
   ),

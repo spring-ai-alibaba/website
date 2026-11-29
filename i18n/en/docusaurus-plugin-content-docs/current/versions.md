@@ -9,7 +9,7 @@ Use the site navigation to switch documentation versions. The table lists the re
 
 | Docs | Spring AI Alibaba | Extensions | Spring AI | Spring Boot | MCP Java SDK | Nacos Client |
 | --- | --- | --- | --- | --- | --- | --- |
-| [2.1.x](/docs/overview) | [2.1.0.0](https://github.com/alibaba/spring-ai-alibaba/releases/tag/v2.1.0.0) | [2.1.0.1](https://github.com/spring-ai-alibaba/spring-ai-extensions/releases/tag/v2.1.0.1) | [2.1.0](https://github.com/spring-projects/spring-ai/releases/tag/v2.1.0) | 4.2.0 | 2.2.0 | 3.3.0 |
+| [2.1.x](/docs/overview) | [2.1.0.1](https://https://github.com/alibaba/spring-ai-alibaba/releases/tag/v2.1.0.1) | [2.1.0.1](https://github.com/spring-ai-alibaba/spring-ai-extensions/releases/tag/v2.1.0.1) | [2.1.0](https://github.com/spring-projects/spring-ai/releases/tag/v2.1.0) | 4.2.0 | 2.2.0 | 3.3.0 |
 | [2.0.x](/docs/2.0.x/overview) | [2.0.3.0](https://github.com/alibaba/spring-ai-alibaba/releases/tag/v2.0.3.0) | [2.0.3.0](https://github.com/spring-ai-alibaba/spring-ai-extensions/releases/tag/v2.0.3.0) | [2.0.3](https://github.com/spring-projects/spring-ai/releases/tag/v2.0.3) | 4.1.3 | 2.1.0 | 3.3.0 |
 | [1.x](/docs/1.x/overview) | [1.1.2.2](https://github.com/alibaba/spring-ai-alibaba/releases/tag/v1.1.2.2) | [1.1.2.3](https://github.com/spring-ai-alibaba/spring-ai-extensions/releases/tag/v1.1.2.3) | [1.1.2](https://github.com/spring-projects/spring-ai/releases/tag/v1.1.2) | 3.5.8 / 3.5.10 | 0.14.0 | 3.1.0 |
 
@@ -19,7 +19,7 @@ The Alibaba 1.1.2.2 release builds with Spring AI 1.1.2 and Boot 3.5.8. Extensio
 
 ## Manage dependencies with BOMs
 
-Examples on this line use JDK 17+, Spring Boot 4.2.0, and Spring AI Alibaba 2.1.0.0. Import these BOMs in a Boot project aligned to `4.2.0`. Keep the Extensions BOM when using Extensions modules such as DashScope.
+Examples on this line use JDK 17+, Spring Boot 4.2.0, and Spring AI Alibaba 2.1.0.1. Import these BOMs in a Boot project aligned to `4.2.0`. Keep the Extensions BOM when using Extensions modules such as DashScope.
 
 ```xml
 <dependencyManagement>
@@ -27,7 +27,7 @@ Examples on this line use JDK 17+, Spring Boot 4.2.0, and Spring AI Alibaba 2.1.
     <dependency>
       <groupId>com.alibaba.cloud.ai</groupId>
       <artifactId>spring-ai-alibaba-bom</artifactId>
-      <version>2.1.0.0</version>
+      <version>2.1.0.1</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -53,4 +53,4 @@ The Alibaba BOM manages Agent Framework, Graph Core, Studio, and Graph starters.
 
 Continue with [Quick start](quick-start.md) and [release highlights and migration](release-highlights.md).
 
-[Tagged dependency definitions](https://github.com/alibaba/spring-ai-alibaba/blob/v2.1.0.0/pom.xml)
+[Tagged dependency definitions](https://github.com/alibaba/spring-ai-alibaba/blob/v2.1.0.1/pom.xml)

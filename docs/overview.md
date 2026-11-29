@@ -36,13 +36,13 @@ Spring AI Alibaba 项目从架构上包含如下三层：
 <dependency>
     <groupId>com.alibaba.cloud.ai</groupId>
     <artifactId>spring-ai-alibaba-agent-framework</artifactId>
-    <version>2.1.0.0</version>
+    <version>2.1.0.1</version>
 </dependency>
 
 <dependency>
     <groupId>com.alibaba.cloud.ai</groupId>
     <artifactId>spring-ai-alibaba-starter-dashscope</artifactId>
-    <version>2.1.0.0</version>
+    <version>2.1.0.1</version>
 </dependency>
 ```
 

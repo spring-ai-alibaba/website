@@ -5,7 +5,7 @@ description: 使用 Spring AI Alibaba 连接百炼单库检索、多库检索服
 
 # 百炼知识库
 
-Extensions 2.1.0.0 的 `DashScopeRagApi` 使用百炼业务空间的 Knowledge API。若应用负责模型生成，可把百炼接成 Spring AI `DocumentRetriever`，在 Advisor、Graph 和 Agent 中共享。若希望由百炼完成检索和生成，可调用发布后的知识问答服务。
+Extensions 2.1.0.1 的 `DashScopeRagApi` 使用百炼业务空间的 Knowledge API。若应用负责模型生成，可把百炼接成 Spring AI `DocumentRetriever`，在 Advisor、Graph 和 Agent 中共享。若希望由百炼完成检索和生成，可调用发布后的知识问答服务。
 
 | 场景 | Java 入口 | 所需 ID |
 | --- | --- | --- |
@@ -147,4 +147,4 @@ Flux<DashScopeRagApi.ChatEvent> events = ragApi.chat(
 
 `DashScopeRagApi.RagApiException` 提供 `getCode()` 和 `getRequestId()`。处理错误时保留请求 ID，分别记录空命中、鉴权失败和服务超时。
 
-[Extensions 使用说明](https://github.com/spring-ai-alibaba/spring-ai-extensions/tree/v2.1.0.0#bailian-workspace-rag-api)
+[Extensions 使用说明](https://github.com/spring-ai-alibaba/spring-ai-extensions/tree/v2.1.0.1#bailian-workspace-rag-api)

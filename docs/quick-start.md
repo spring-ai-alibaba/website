@@ -27,14 +27,14 @@ keywords: [ReactAgent, 快速开始, Quick Start, Spring AI Alibaba, Agent Frame
   <dependency>
     <groupId>com.alibaba.cloud.ai</groupId>
     <artifactId>spring-ai-alibaba-agent-framework</artifactId>
-    <version>2.1.0.0</version>
+    <version>2.1.0.1</version>
   </dependency>
 
   <!-- DashScope ChatModel 支持（如果使用其他模型，请跳转 Spring AI 文档选择对应的 starter） -->
   <dependency>
     <groupId>com.alibaba.cloud.ai</groupId>
     <artifactId>spring-ai-alibaba-starter-dashscope</artifactId>
-    <version>2.1.0.0</version>
+    <version>2.1.0.1</version>
   </dependency>
 </dependencies>
 ```
@@ -230,7 +230,7 @@ ChatModel chatModel = DashScopeChatModel.builder()
 <dependency>
  <groupId>com.alibaba.cloud.ai</groupId>
  <artifactId>spring-ai-alibaba-starter-dashscope</artifactId>
- <version>2.1.0.0</version>
+ <version>2.1.0.1</version>
 </dependency>
 
 <!-- OpenAI-->

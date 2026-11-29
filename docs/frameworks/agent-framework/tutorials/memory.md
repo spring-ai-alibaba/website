@@ -113,7 +113,7 @@ Spring Boot 应用可用 `spring-ai-starter-model-session-jdbc` 和配置好的 
 
 迁移既有对话时，确定旧 `conversationId` 到新 `sessionId` 的映射，并明确并行读写阶段的归属。使用 Alibaba Extensions 的情况下，可调用 `LegacyChatMemorySessionImporter.importConversation(repository, conversationId, target)`，其中 `target` 是带显式 ID 的 `CreateSessionRequest`。同一来源和目标可重试导入。应用应核对消息顺序、工具结果和会话归属，再切换流量。
 
-[JDBC Session Repository](https://docs.spring.io/spring-ai/reference/api/session/jdbc.html) · [ChatMemory 迁移](https://docs.spring.io/spring-ai/reference/api/chat-memory.html) · [Extensions 会话导入](https://github.com/spring-ai-alibaba/spring-ai-extensions/tree/v2.1.0.0#chatmemory)
+[JDBC Session Repository](https://docs.spring.io/spring-ai/reference/api/session/jdbc.html) · [ChatMemory 迁移](https://docs.spring.io/spring-ai/reference/api/chat-memory.html) · [Extensions 会话导入](https://github.com/spring-ai-alibaba/spring-ai-extensions/tree/v2.1.0.1#chatmemory)
 
 ## 在 LlmNode 中使用 Session Memory
 

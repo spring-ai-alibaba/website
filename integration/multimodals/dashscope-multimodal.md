@@ -1,11 +1,11 @@
 ---
 title: 百炼图像、视频与音频
-description: 选择 Extensions 2.1.0.0 的百炼多模态模型和 API。
+description: 选择 Extensions 2.1.0.1 的百炼多模态模型和 API。
 ---
 
 # 百炼图像、视频与音频
 
-引入 `com.alibaba.cloud.ai:spring-ai-alibaba-starter-dashscope` 并使用 Extensions 2.1.0.0 BOM。模型名和输入格式应与业务空间开通的能力一致。以下示例模型由该版本适配。
+引入 `com.alibaba.cloud.ai:spring-ai-alibaba-starter-dashscope` 并使用 Extensions 2.1.0.1 BOM。模型名和输入格式应与业务空间开通的能力一致。以下示例模型由该版本适配。
 
 | 任务 | 接口 | 模型示例 |
 | --- | --- | --- |
@@ -32,7 +32,7 @@ String base64Image = image.getB64Json();
 
 Wan 3.0 可用 `DashScopeVideoOptions` 的 `parameters` 指定 `resolution` 和 `ratio`，通过 `InputOptions.media` 提供参考媒体。适配器会按任务 ID 轮询完成，成功后从视频模型响应获取媒体 URL。
 
-[图像选项](image/dashscope-image.md) · [视频模型源码](https://github.com/spring-ai-alibaba/spring-ai-extensions/tree/v2.1.0.0/models/spring-ai-alibaba-dashscope/src/main/java/com/alibaba/cloud/ai/dashscope/video)
+[图像选项](image/dashscope-image.md) · [视频模型源码](https://github.com/spring-ai-alibaba/spring-ai-extensions/tree/v2.1.0.1/models/spring-ai-alibaba-dashscope/src/main/java/com/alibaba/cloud/ai/dashscope/video)
 
 ## 语音识别和合成
 

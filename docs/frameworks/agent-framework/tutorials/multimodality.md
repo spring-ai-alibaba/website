@@ -147,7 +147,7 @@ static List<ToolResponseMessage.ToolResponse> generateIllustration(
 
 如果主 Agent 需要根据工具生成的图片继续工作，可在质检工具中根据 `assetId` 读取图片，发起一次带 `Media` 的视觉模型请求，再把检查结果交回主 Agent。也可以在应用取得工具产物后，明确发起新的用户消息轮次，附带应用已解析的媒体。当前普通回调只返回字符串，DashScope 工具消息也只接受文本。`ToolResultPart` 能表示有序媒体工具结果，发送前需要验证执行路径和适配器。显式构造方式见 [Graph 工具反馈](../../graph-core/examples/multimodal-workflow.md#rich-tool-result)。
 
-[工具注册和调用](tools.md) · [图像与语音生成示例](https://github.com/alibaba/spring-ai-alibaba/tree/v2.1.0.0/examples/multimodal)
+[工具注册和调用](tools.md) · [图像与语音生成示例](https://github.com/alibaba/spring-ai-alibaba/tree/v2.1.0.1/examples/multimodal)
 
 ## 直接接收聊天模型产生的媒体
 
@@ -183,7 +183,7 @@ static AssistantMessage audioReply(String apiKey, String audioModelName, String 
 
 - 通过 `agent.stream(request)` 消费中间输出。输出为 `StreamingOutput` 时，可通过 `message()` 读取消息部分，并用 `chunk()` 展示文本增量。保存或交付完整图片、音频时，从聚合后的媒体消息或已写入存储的制品取得内容。
 - 跨轮会话使用绑定会话的 `RunnableConfig.threadId(...)` 和所选 saver。将大媒体的稳定 ID 与租户绑定。用户追问“刚生成的第二张图”时，用应用保存的顺序和制品 ID 解析并重新附加，保持媒体与相应轮次的关系。
-- 需要边说边听时，用实时语音协议接收音频帧、处理打断，并以定稿文本或明确的工具调用驱动 Agent。普通 Agent 流可用于流式文本以及业务过程展示。[实时语音 Agent 示例](https://github.com/alibaba/spring-ai-alibaba/tree/v2.1.0.0/examples/voice-agent)
+- 需要边说边听时，用实时语音协议接收音频帧、处理打断，并以定稿文本或明确的工具调用驱动 Agent。普通 Agent 流可用于流式文本以及业务过程展示。[实时语音 Agent 示例](https://github.com/alibaba/spring-ai-alibaba/tree/v2.1.0.1/examples/voice-agent)
 
 ## 运行仓库示例
 

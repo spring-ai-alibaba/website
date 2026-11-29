@@ -5,7 +5,7 @@ description: "试用任务级恢复、节点重试、检查点分支和子图状
 
 # 运行时新能力
 
-本页 API 需要从包含相应实现的源码构建 Graph Core，已发布的 `2.1.0.0` 依赖缺少这些 API。并行任务检查点、节点执行策略和 `forkState` 已进入主分支。子图输入输出键和 `RemoveByValue` 需要包含运行时增强的实现分支。示例位于 `examples/documentation/src/preview/java`。[子图运行时增强](https://github.com/alibaba/spring-ai-alibaba/pull/5059)
+Graph Core `2.1.0.1` 支持本页的并行任务检查点、节点执行策略、`forkState`、子图状态边界和 `RemoveByValue`。示例位于 `examples/documentation/src/preview/java`。[子图运行时增强](https://github.com/alibaba/spring-ai-alibaba/pull/5059)
 
 ## 从源码运行
 

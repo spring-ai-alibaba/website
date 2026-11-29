@@ -51,7 +51,7 @@ var result = graph.invoke(Map.of(), approved.withResume()).orElseThrow();
 
 ## Reduce checkpoint size {#large-state}
 
-For basic recovery, register a saver. If checkpoints become slow to write or load, configure individual top-level state keys. These options require a Graph Core build that includes the new checkpoint features. They are off by default. Nodes keep using the usual state API.
+For basic recovery, register a saver. If checkpoints become slow to write or load, configure individual top-level state keys. These options are available in Graph Core `2.1.0.1`. They are off by default. Nodes keep using the usual state API.
 
 | Problem | Configuration |
 | --- | --- |

@@ -5,7 +5,7 @@ description: 将已有嵌入向量写入支持的 Spring AI 和 Alibaba Extensio
 
 # 写入与检索预计算向量
 
-Spring AI 2.1 的 `VectorStore` 提供预计算向量写入和检索接口。Extensions 2.1.0.0 支持在 [AnalyticDB](analyticdb.md)、[OceanBase](oceanbase.md)、[阿里云 OpenSearch](opensearch.md)、[Tablestore](more/tablestore.md) 和 [Tair](tair.md) 中使用预计算的向量。适用于离线批处理或由外部服务统一生成嵌入的场景。
+Spring AI 2.1 的 `VectorStore` 提供预计算向量写入和检索接口。Extensions 2.1.0.1 支持在 [AnalyticDB](analyticdb.md)、[OceanBase](oceanbase.md)、[阿里云 OpenSearch](opensearch.md)、[Tablestore](more/tablestore.md) 和 [Tair](tair.md) 中使用预计算的向量。适用于离线批处理或由外部服务统一生成嵌入的场景。
 
 ```java
 import org.springframework.ai.document.Document;
@@ -46,4 +46,4 @@ Spring AI 2.1.0 支持预计算写入与检索的后端包括 Chroma、Couchbase
 
 预计算写入前校验批次中每条向量。查询向量维度不匹配时，修正应用的生成配置或切换到同维度的索引，再重试。使用自动配置时，向量库 Bean 仍可能需要 `EmbeddingModel` 作为构造依赖，以支持普通文本路径。
 
-[Extensions 2.1.0.0 发布说明](https://github.com/spring-ai-alibaba/spring-ai-extensions/releases/tag/v2.1.0.0)
+[Extensions 2.1.0.1 发布说明](https://github.com/spring-ai-alibaba/spring-ai-extensions/releases/tag/v2.1.0.1)

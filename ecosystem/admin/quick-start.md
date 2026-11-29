@@ -98,7 +98,7 @@ At this point, you can already manage, debug, evaluate, and observe prompts on t
 ### 6. Connect Your AI Agent Application
 Admin is an application with its own runtime dependencies. Check the Admin POM for its versions and the application configuration for the Nacos and observability connection settings. Manage the Agent application's dependencies with the BOM for the Agent release line you selected.
 
-[Admin source and configuration](https://github.com/alibaba/spring-ai-alibaba/tree/v2.1.0.0/spring-ai-alibaba-admin)
+[Admin source and configuration](https://github.com/alibaba/spring-ai-alibaba/tree/v2.1.0.1/spring-ai-alibaba-admin)
 
 ## License
 
