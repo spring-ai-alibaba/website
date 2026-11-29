@@ -91,6 +91,8 @@ public static void resumeDispatch(Path directory) throws Exception {
 
 预期结果为 `Results: [left, right]`、`Dispatches: 1` 和 `Calls: left=1, right=2`。多个并行任务等待审批时，可从 `InterruptionMetadata.pendingInterruptions()` 选择具体项，使用 `RunnableConfig.Builder.addHumanFeedback(...)` 传入带中断 ID 的反馈。对外部系统的写入仍需使用幂等键。
 
+PostgreSQL 的多节点分支暂停恢复、外置状态和历史分叉见 [PostgreSQL 检查点](/docs/frameworks/graph-core/core/postgresql-checkpoint)。
+
 ## 节点超时和重试
 
 `NodeExecutionPolicy` 可以设置单次尝试超时、最大尝试次数、两次尝试间隔和可重试异常。最大次数包含第一次调用。节点动作在交付结果前失败时可以重试。返回的流在消费时出错会向订阅者传播。示例预期输出 `Attempts: 2, same task ID: true`，业务也可以使用 `taskId` 作为幂等键的一部分。
