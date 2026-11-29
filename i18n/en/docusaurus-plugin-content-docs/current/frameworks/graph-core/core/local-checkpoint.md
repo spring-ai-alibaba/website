@@ -5,7 +5,9 @@ description: "Persist managed checkpoints on a local filesystem or test the same
 
 # Local file and memory checkpoints
 
-`FileSystemSaver` and `MemorySaver` use their existing behavior by default. Call `managedCheckpoints(true)` to opt in per saver. Managed checkpoints use `checkpoint-v1` and support body offloading, delta recording, and untracked values on selected top-level keys. Node code keeps using the normal state API. Restoring a graph loads an offloaded body only when code accesses its key.
+When upgrading from 2.1.0.0, follow the [rolling upgrade guide](/docs/frameworks/graph-core/core/checkpoint-rolling-upgrade) first. The storage marker selects the write mode for existing data.
+
+New file directories and memory savers default to managed mode. Follow the rolling upgrade guide for existing directories. Managed checkpoints use `checkpoint-v1` and support body offloading, delta recording, and untracked values on selected top-level keys. Node code keeps using the normal state API. Restoring a graph loads an offloaded body only when code accesses its key.
 
 | Saver | Use | Sharing |
 | --- | --- | --- |
@@ -17,7 +19,6 @@ description: "Persist managed checkpoints on a local filesystem or test the same
 ```java
 var saver = FileSystemSaver.builder()
     .targetFolder(Path.of("/var/lib/my-app/graph"))
-    .managedCheckpoints(true)
     .build();
 
 var blobs = saver.checkpointBlobStore("my-graph");
@@ -30,13 +31,13 @@ var config = CompileConfig.builder()
     .build();
 ```
 
-Each delta key needs a compatible strategy. For message updates and deletions by ID, use `MessageIdStrategy`. To test the same configuration with memory, build with `MemorySaver.builder().managedCheckpoints(true).build()` and reuse that instance in the restoring graph. For new inline-only checkpoints you can omit the blob store and offloading options. Keep the original store and namespace available when accessing already offloaded values.
+Each delta key needs a compatible strategy. For message updates and deletions by ID, use `MessageIdStrategy`. To test the same configuration with memory, build with `MemorySaver.builder().build()` and reuse that instance in the restoring graph. For new inline-only checkpoints you can omit the blob store and offloading options. Keep the original store and namespace available when accessing already offloaded values.
 
 The file saver writes checkpoint state, bodies, and a manifest under `targetFolder/.managed-checkpoints`. JVMs must use the same real directory, compatible serializers, and the same body namespace. Use a local filesystem with cross-process file locking, atomic replacement within a directory, and directory synchronization. Preserve the entire directory, including the lock file. Use a transactional database saver for cross-host deployments and shared network storage. Each publication rewrites the manifest, which grows with checkpoint metadata. After a process exits unexpectedly, a new execution of the same thread may have to wait for its execution lease to expire.
 
 ## Migrate existing files
 
-1. Stop legacy writers and back up the entire directory. Enable managed mode for all applications that use the directory together.
+1. Stop legacy writers and back up the entire directory. Call `activateManagedCheckpointWrites()` to freeze legacy files, then rebuild the saver.
 2. Resume existing active `thread-<id>.saver` files directly, including released bare-state checkpoints. The first managed write imports that thread's active history as part of the same transaction.
 3. Existing `.saver` files and `-vN.saver` backups are preserved. The old filename convention does not unambiguously identify which thread owns an archive. To import a selected backup, confirm the thread ID, copy the archive into a separate directory as an active `thread-<id>.saver` file, and restore from that directory.
 4. After the application writes managed data, use the managed directory as the source of truth. Downgrading to the legacy saver restores only the legacy backup. Later updates remain in the managed directory.

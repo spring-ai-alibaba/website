@@ -5,7 +5,9 @@ description: "启用 MySQL 事务检查点，按键外置正文和增量，并�
 
 # MySQL 检查点
 
-包含本功能的 Graph Core 构建可以让 `MysqlSaver` 在 MySQL 8.0 InnoDB 上原子保存 `checkpoint-v1`、正文和引用。升级后的 saver 可直接读取已发布的裸 state，已有检查点无需重写。原有 MySQL 配置继续使用内联存储，事务模式通过 `managedCheckpoints(true)` 显式开启。
+从 2.1.0.0 升级时，请先按[滚动升级指南](/docs/frameworks/graph-core/core/checkpoint-rolling-upgrade)部署桥接版。存量写入模式由存储侧标记决定。
+
+包含本功能的 Graph Core 构建可以让 `MysqlSaver` 在 MySQL 8.0 InnoDB 上原子保存 `checkpoint-v1`、正文和引用。升级后的 saver 可直接读取已发布的裸 state，已有检查点无需重写。已有表在兼容期继续写裸 state；新表默认托管。
 
 ## 配置事务模式
 
@@ -20,8 +22,7 @@ import com.alibaba.cloud.ai.graph.checkpoint.savers.mysql.MysqlSaver;
 
 var saver = MysqlSaver.builder()
         .dataSource(dataSource)
-        .managedCheckpoints(true)
-        .createOption(CreateOption.CREATE_NONE)
+                .createOption(CreateOption.CREATE_NONE)
         .build();
 var blobs = new MysqlCheckpointBlobStore(dataSource, "support-workflow");
 var config = CompileConfig.builder()
@@ -37,7 +38,7 @@ var config = CompileConfig.builder()
 
 ## 升级和切换
 
-1. **初始化 schema。** 使用迁移账号和 `managedCheckpoints(true)`、`CREATE_IF_NOT_EXISTS` 初始化新库或已有库。已有库必须使用 InnoDB。初始化会添加列、引用表和触发器，请为 DDL 留出窗口。触发器的创建权限受数据库的二进制日志配置影响，应用运行账号可使用已迁移的 schema 和 `CREATE_NONE`。参见 [MySQL 触发器二进制日志规则](https://dev.mysql.com/doc/refman/8.0/en/stored-programs-logging.html)。
+1. **初始化 schema。** 使用迁移账号初始化。新库使用 `CREATE_IF_NOT_EXISTS`，存量 schema 通过 `managedCheckpoints(true)` 和 `CREATE_IF_NOT_EXISTS` 安装写入保护，再单独执行切换。已有库必须使用 InnoDB。初始化会添加列、引用表和触发器，请为 DDL 留出窗口。触发器的创建权限受数据库的二进制日志配置影响，应用运行账号可使用已迁移的 schema 和 `CREATE_NONE`。参见 [MySQL 触发器二进制日志规则](https://dev.mysql.com/doc/refman/8.0/en/stored-programs-logging.html)。
 2. **升级读写方。** 先确认读端均可读取 `checkpoint-v1`，再切换同一线程的写方。把持久化执行升级到事务模式，并排空旧版写入和归档任务。中断恢复和历史保留期间继续使用原有序列化器。
 3. **激活事务写入。** 在同一 schema 上调用 `saver.activateManagedCheckpointWrites()`。这是单向切换，数据库会等待在途检查点写入并拒绝后续未使用事务模式的检查点写入。已有裸 state 继续可读。切换后按键灰度启用外置和 Delta，应用回退版本也必须支持事务写入。
 

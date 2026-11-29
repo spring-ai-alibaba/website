@@ -5,6 +5,8 @@ description: "Enable transactional Oracle checkpoints, recover existing state, a
 
 # Oracle checkpoints
 
+When upgrading from 2.1.0.0, follow the [rolling upgrade guide](/docs/frameworks/graph-core/core/checkpoint-rolling-upgrade) first. The storage marker selects the write mode for existing data.
+
 Graph Core supports transactional checkpoints on Oracle Database 23ai, verified with Oracle Database Free 23.7. With transactional mode enabled, one transaction publishes `checkpoint-v1`, offloaded bodies, delta references, and parent-to-child checkpoint links. Existing inline configurations remain available. Upgraded savers read published bare-state checkpoints with the existing serializer compatibility checks.
 
 ## Configure transactional checkpoints
@@ -20,8 +22,7 @@ import com.alibaba.cloud.ai.graph.checkpoint.savers.oracle.OracleSaver;
 
 var saver = OracleSaver.builder()
         .dataSource(dataSource)
-        .managedCheckpoints(true)
-        .createOption(CreateOption.CREATE_NONE)
+                .createOption(CreateOption.CREATE_NONE)
         .build();
 var blobs = new OracleCheckpointBlobStore(dataSource, "support-workflow");
 var config = CompileConfig.builder()
@@ -37,7 +38,7 @@ Nodes keep using `state.value(...)` and the existing `KeyStrategy`. Keep the blo
 
 ## Migrate and activate
 
-1. **Provision the schema.** Run one migration instance with `managedCheckpoints(true)` and `CREATE_IF_NOT_EXISTS`. The account needs permission to create tables, indexes, a sequence, and a trigger in the target schema. The migration backfills checkpoint order using `saved_at` and breaks ties with the checkpoint ID. Existing state and archives are retained. Allow a DDL maintenance window and check for duplicate active thread names.
+1. **Provision the schema.** Run one migration instance with `CREATE_IF_NOT_EXISTS`. For an existing schema, add `managedCheckpoints(true)` to install the write guard before cutover. The account needs permission to create tables, indexes, a sequence, and a trigger in the target schema. The migration backfills checkpoint order using `saved_at` and breaks ties with the checkpoint ID. Existing state and archives are retained. Allow a DDL maintenance window and check for duplicate active thread names.
 2. **Upgrade readers and writers.** Ensure readers support `checkpoint-v1` before switching each thread's writer generation. Keep serializers compatible, enable transactional mode for writers, and drain earlier executions, saves, and archival jobs.
 3. **Activate transactional writes.** Call `saver.activateManagedCheckpointWrites()`. The operation waits for in-flight writes and then rejects checkpoint writes from earlier savers. This transition is one way. A rolled-back application must continue using a build that supports transactional writes. After activation, roll out offloading and deltas by key.
 

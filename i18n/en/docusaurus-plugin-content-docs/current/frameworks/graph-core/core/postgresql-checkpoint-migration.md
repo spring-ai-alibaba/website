@@ -5,6 +5,8 @@ description: "Roll out checkpoint-v1 and operate history retention, archive prun
 
 # PostgreSQL checkpoint migration and operations
 
+When upgrading from 2.1.0.0, follow the [rolling upgrade guide](/docs/frameworks/graph-core/core/checkpoint-rolling-upgrade) first. The storage marker selects the write mode for existing data.
+
 This guide applies to Graph Core builds with [PostgreSQL checkpoint support](postgresql-checkpoint.md). Upgraded readers resume previously published bare-state checkpoints directly. After cutover, writes use `checkpoint-v1`. Existing checkpoint payloads can stay in place. The reader uses a storage marker to distinguish formats, so application keys with matching names remain ordinary state fields.
 
 ## New and existing PostgreSQL schemas

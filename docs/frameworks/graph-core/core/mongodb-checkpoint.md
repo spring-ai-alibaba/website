@@ -5,7 +5,9 @@ description: "按键外置正文和增量，恢复旧检查点并安全处理并
 
 # MongoDB 副本集检查点
 
-MongoDB 事务检查点已用 MongoDB 7.0 副本集验证。显式开启后，saver 按检查点保存 `checkpoint-v1`，同一事务提交内联状态、外置正文、Delta 引用和父子检查点链接。读取使用 `snapshot`，提交使用 `majority`。业务节点继续用 `state.value(...)` 和原有 `KeyStrategy`。 [MongoDB 事务](https://www.mongodb.com/docs/manual/core/transactions/)
+从 2.1.0.0 升级时，请先按[滚动升级指南](/docs/frameworks/graph-core/core/checkpoint-rolling-upgrade)部署桥接版。存量写入模式由存储侧标记决定。
+
+MongoDB 事务检查点已用 MongoDB 7.0 副本集验证。进入托管模式后，saver 按检查点保存 `checkpoint-v1`，同一事务提交内联状态、外置正文、Delta 引用和父子检查点链接。读取使用 `snapshot`，提交使用 `majority`。业务节点继续用 `state.value(...)` 和原有 `KeyStrategy`。 [MongoDB 事务](https://www.mongodb.com/docs/manual/core/transactions/)
 
 ## 配置
 
@@ -20,7 +22,6 @@ import com.alibaba.cloud.ai.graph.checkpoint.savers.mongo.MongoSaver;
 var saver = MongoSaver.builder()
         .client(mongoClient)
         .databaseName("check_point_db")
-        .managedCheckpoints(true)
         .build();
 var blobs = new MongoCheckpointBlobStore(mongoClient, "check_point_db", "support-workflow");
 var config = CompileConfig.builder()
@@ -37,7 +38,7 @@ var config = CompileConfig.builder()
 ## 迁移已有检查点
 
 1. 启用前备份检查点数据库。使用同一个数据库和序列化器，并准备有权创建集合、索引及读写检查点数据的账号。托管模式使用独立集合。
-2. 排空旧版 MongoSaver 的执行、写入和归档，再将对应应用切换到 `managedCheckpoints(true)`。旧版写入仍落在旧集合，切换后对同一批线程只使用托管模式的写入方。
+2. 排空旧版 MongoSaver 的执行、写入和归档。调用 `activateManagedCheckpointWrites()`，再重新构建 Saver。应用将从冻结的旧集合快照导入。
 3. 新版可直接读取已发布的裸 state。线程首次发生托管写入时，会在同一事务内复制可识别的旧检查点历史，保留顺序和 ID。旧集合保留原样。旧 saver 已丢失映射的更早归档仍留在旧集合，通过另行迁移才能纳入托管历史。已经使用自定义正文存储的旧历史需要单独迁移正文和引用。
 4. 先验证冷恢复、并行暂停、分叉和主节点切换，再逐键开启外置和 Delta。切换后的应用回退版本也应继续使用托管模式和原数据库。
 

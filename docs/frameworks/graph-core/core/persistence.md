@@ -9,6 +9,8 @@ description: "配置检查点器，理解状态快照、新一轮执行和断点
 
 使用 PostgreSQL 时，可以[按键外置大对象、记录增量或配置运行时临时值](/docs/frameworks/graph-core/core/postgresql-checkpoint)。已有数据库请参见[滚动升级与运维](/docs/frameworks/graph-core/core/postgresql-checkpoint-migration)。MySQL 8.0 可以[开启事务检查点、正文外置和增量](/docs/frameworks/graph-core/core/mysql-checkpoint)。Oracle Database 23ai 也支持[事务检查点](/docs/frameworks/graph-core/core/oracle-checkpoint)。MongoDB 副本集也可[开启事务检查点、外置与回收](/docs/frameworks/graph-core/core/mongodb-checkpoint)。Redis 单主可[开启托管检查点](/docs/frameworks/graph-core/core/redis-checkpoint)。本地持久化和测试可使用[文件或内存托管检查点](/docs/frameworks/graph-core/core/local-checkpoint)。
 
+从 2.1.0.0 升级的应用可按[滚动升级指南](/docs/frameworks/graph-core/core/checkpoint-rolling-upgrade)先部署桥接版，再切换存储写入模式。
+
 ## 配置检查点
 
 示例使用 `MemorySaver`，并在 `review` 节点前暂停。需要跨进程保存时，可选择 `FileSystemSaver` 或 [RedisSaver](../examples/checkpoint-redis.md)。文件目录或 Redis 实例需要在恢复时继续可用。
