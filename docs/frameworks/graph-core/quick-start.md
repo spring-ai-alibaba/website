@@ -78,7 +78,8 @@ java -cp "$example_cp" com.alibaba.cloud.ai.examples.documentation.graph.QuickSt
 ## 下一步
 
 - [核心概念](core/core-library.md) 解释状态写入、路由和序列化。
-- [持久化](core/persistence.md) 解释新一轮执行、恢复及检查点查询。
+- [检查点与恢复](/docs/frameworks/graph-core/core/persistence) 介绍如何续接会话和继续暂停的流程。
+- **检查点太大、保存或恢复变慢？** 如果状态中保存了文档、检索结果或长对话，先看[如何缩小检查点](/docs/frameworks/graph-core/core/persistence#large-state)。已有检查点的应用按[升级与迁移指南](/docs/frameworks/graph-core/core/checkpoint-rolling-upgrade)切换后再启用。
 - [流式输出](core/streaming.md)、[并行节点](examples/parallel-branch.md) 和 [子图](examples/subgraph.md) 介绍常用的编排方式。
 - [条件循环与迭代修订](examples/review-loop.md) 演示条件边如何同时更新状态、选择路由，并在达到业务上限时退出。
 - [排查问题](troubleshooting.md) 汇总编译、恢复和流式消费中的常见问题。

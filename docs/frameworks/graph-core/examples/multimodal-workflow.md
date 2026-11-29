@@ -88,7 +88,7 @@ static CompiledGraph storefrontGraph(ChatModel visionModel, ImageModel imageMode
 }
 ```
 
-每个工作流实例使用独立的 `threadId`。示例用 `MemorySaver` 在同一进程中试运行。跨进程恢复时换成配置好的持久化 saver，复用工作流实例的 `threadId`。这个示例将描述与稳定 ID 放入 checkpoint。若应用还需要完整对话，可以将 `AssistantMessage` 整体放入独立状态键，或给 `messages` 配置追加策略并写入完整消息。
+每个工作流实例使用独立的 `threadId`。示例用 `MemorySaver` 在同一进程中试运行。跨进程恢复时换成配置好的持久化 saver，复用工作流实例的 `threadId`。这个示例将描述与稳定 ID 放入 checkpoint。若应用还需要完整对话，可以将 `AssistantMessage` 整体放入独立状态键，或给 `messages` 配置追加策略并写入完整消息。如果长转写文本或消息历史使检查点变大，参见[大检查点优化](/docs/frameworks/graph-core/core/persistence#large-state)。
 
 ```java
 import java.util.Map;
@@ -104,7 +104,7 @@ String description = state.value("description", String.class).orElseThrow();
 var illustrationId = state.value("illustrationId", String.class);
 ```
 
-生成文件写入完成后再返回制品 ID。若生成后、checkpoint 提交前发生故障，恢复可能重跑节点。业务应以稳定任务键查找既有制品，有外部任务 ID 时应优先查询原任务。前端只在授权后用制品 ID 获取展示地址。[持久化与恢复](../core/persistence.md) · [人工审批](human-in-the-loop.md)
+生成文件写入完成后再返回制品 ID。若生成后、checkpoint 提交前发生故障，恢复可能重跑节点。业务应以稳定任务键查找既有制品，有外部任务 ID 时应优先查询原任务。前端只在授权后用制品 ID 获取展示地址。[持久化与恢复](/docs/frameworks/graph-core/core/persistence) · [人工审批](human-in-the-loop.md)
 
 ## 使用内置 LlmNode
 

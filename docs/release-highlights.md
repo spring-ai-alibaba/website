@@ -16,6 +16,10 @@ title: 2.1.x 新特性与迁移
 
 [Spring AI Alibaba 发布说明](https://github.com/alibaba/spring-ai-alibaba/releases/tag/v2.1.0.0) · [Spring AI GA 博客](https://spring.io/blog/2026/11/20/spring-ai-2-1-0-GA-available-now/)
 
+## 检查点过大时怎么升级
+
+如果长对话、文档或检索结果让检查点写入或恢复变慢，先看[如何缩小检查点](/docs/frameworks/graph-core/core/persistence#large-state)。已有 `2.1.0.0` 检查点的应用，可用包含检查点桥接功能的 Graph Core 构建，按[升级与迁移指南](/docs/frameworks/graph-core/core/checkpoint-rolling-upgrade)保留旧进度并分阶段启用优化。
+
 ## 模型与协议
 
 - Spring AI 的 [OpenAI Responses](/integration/chatmodels/openai-chat#responses-api) 支持托管工具和加密推理回放，通过 `spring.ai.openai.chat.api=responses` 启用。

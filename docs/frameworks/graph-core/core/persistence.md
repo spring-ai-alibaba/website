@@ -13,7 +13,7 @@ description: "续接会话、恢复审批和长流程，并减少保存大状态
 | 审批、人工复核或长流程需要等一会儿 | 用持久化 Saver 保存进度。收到结果后，用同一个 `threadId` 从暂停处继续。 |
 | 文档或检索结果让每次保存都很慢 | 只外置占空间的键。例如，审批节点只用申请编号和结论时，恢复可跳过整份 PDF 的提取文本。 |
 
-已经使用 `2.1.0.0` 保存进度的应用，请先按[滚动升级指南](checkpoint-rolling-upgrade.md)处理存量数据，再启用新的持久化选项。
+如果正在排查保存或恢复慢，直接看[如何缩小检查点](#large-state)。已有 `2.1.0.0` 检查点的应用，按[升级与迁移指南](checkpoint-rolling-upgrade.md)切换后再启用优化。
 
 ## 配置检查点
 
@@ -49,7 +49,7 @@ var result = graph.invoke(Map.of(), approved.withResume()).orElseThrow();
 - **继续暂停的流程**用 `invoke(inputs, thread.withResume())`。如果审批先更新了状态，就用 `updateState(...)` 返回的配置继续。恢复需要临时值时，在 `inputs` 里重新提供。
 - **查看或尝试历史状态**用 `getStateHistory(thread)` 选择快照。如果要保留当前进度并从历史另开一条流程，使用 `forkState(...)`。参见[时光旅行](/docs/frameworks/graph-core/examples/time-travel)。
 
-## 减少大状态的保存开销 {#large-state}
+## 检查点太大，怎么优化 {#large-state}
 
 只需要恢复会话和流程时，配置 Saver 就够了。如果检查点写入或加载变慢，再按使用情况选顶层状态键。以下选项需要包含本轮改造的 Graph Core 构建，按键开启，默认关闭。业务节点仍用普通的 state API。
 

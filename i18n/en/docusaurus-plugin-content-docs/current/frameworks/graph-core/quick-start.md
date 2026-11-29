@@ -43,3 +43,8 @@ java -cp "$example_cp" com.alibaba.cloud.ai.examples.documentation.graph.QuickSt
 The log includes `steps=[classify, billing]`. The same class includes a model-backed email workflow. Set `AI_DASHSCOPE_API_KEY` and append `--live` to the command to run it.
 
 For a standalone Maven application, add `com.alibaba.cloud.ai:spring-ai-alibaba-graph-core`. Use `invoke` for the final state and `stream` for intermediate events. See [troubleshooting](troubleshooting.md) for compilation, streaming, and resume issues.
+
+## Next steps
+
+- Use [checkpoints and recovery](/docs/frameworks/graph-core/core/persistence) to continue conversations and paused workflows.
+- **Checkpoints too large or slow to save or restore?** If the state holds documents, search results, or long conversations, see [how to reduce checkpoint size](/docs/frameworks/graph-core/core/persistence#large-state). If you have existing checkpoints, follow the [upgrade and migration guide](/docs/frameworks/graph-core/core/checkpoint-rolling-upgrade) before enabling these options.

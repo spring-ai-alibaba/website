@@ -13,7 +13,7 @@ A checkpoint saves the state of a run and where it should continue. Reuse a stab
 | An approval, manual review, or long workflow needs to wait | Save its progress with a persistent saver. When the response arrives, resume from the pause on the same thread. |
 | Documents or search results make every save slow | Offload the keys that take up space. If an approval step only needs the request ID and decision, resuming it leaves the extracted PDF text unread. |
 
-If your application already saves checkpoints with `2.1.0.0`, follow the [rolling upgrade guide](checkpoint-rolling-upgrade.md) before enabling the new persistence options.
+If checkpoints have become slow to save or restore, see [how to reduce checkpoint size](#large-state). If you already have `2.1.0.0` checkpoints, follow the [upgrade and migration guide](checkpoint-rolling-upgrade.md) before enabling these options.
 
 ## Configure checkpoints
 
@@ -49,7 +49,7 @@ var result = graph.invoke(Map.of(), approved.withResume()).orElseThrow();
 - **Resume a paused run** with `invoke(inputs, thread.withResume())`. If approval first changes the state, resume using the configuration returned by `updateState(...)`. Pass any temporary values you need in `inputs`.
 - **Inspect or try historical state** by selecting a snapshot with `getStateHistory(thread)`. Use `forkState(...)` to start a separate branch and keep the current progress. See [Time travel](/docs/frameworks/graph-core/examples/time-travel).
 
-## Reduce the cost of saving large state {#large-state}
+## Reduce checkpoint size {#large-state}
 
 For basic recovery, register a saver. If checkpoints become slow to write or load, configure individual top-level state keys. These options require a Graph Core build that includes the new checkpoint features. They are off by default. Nodes keep using the usual state API.
 

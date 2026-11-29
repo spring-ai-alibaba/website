@@ -5,7 +5,7 @@ description: "Keep 2.1.0.0 checkpoints while upgrading applications, switching w
 
 # Checkpoint upgrade and migration
 
-An upgrade should let customers pick up saved conversations and continue requests that are waiting for approval. First roll out a build with the checkpoint bridge. It can keep using the original data and write format. Once every instance is upgraded, schedule one storage cutover using the same upgraded application build.
+Documents, search results, and full conversation histories can make checkpoints larger and slower to save or restore. Follow these steps to enable [large checkpoint optimizations](persistence.md#large-state) in an existing application while keeping saved conversations and pending approvals available. First roll out a build with the checkpoint bridge. It can keep using the original data and write format. Once every instance is upgraded, schedule one storage cutover using the same upgraded application build.
 
 These steps require a Graph Core build that includes the bridge. **For a new deployment**, follow your [saver guide](persistence.md#choose-a-saver). Supported new stores write the new checkpoint format (`checkpoint-v1`) by default. Stores with existing data keep writing the old format until cutover.
 

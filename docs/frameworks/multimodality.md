@@ -117,7 +117,7 @@ Spring AI Alibaba 的 `ReadFileTool` 读取文本。应用需要检查媒体、�
 - **长任务。** 对生成视频这类外部作业，持久化提交状态和任务 ID。恢复后继续查询已知任务。使用业务幂等键及外部能力处理提交重试。外部服务不提供幂等提交时，记录结果未知的请求，并在重试前查证。取消等待与取消提供商任务分别记录。
 - **前端与协议。** Spring AI 消息、Studio 的消息 DTO、SSE/WebSocket 与对象存储各有契约。Studio 已有消息 parts 的转换及图片、PDF 输入处理。音视频播放、工具制品通知、跨端恢复和签名续期按所用客户端验证。
 
-[Graph 持久化](graph-core/core/persistence.md) · [Graph 流式输出](graph-core/core/streaming.md) · [Agent 上下文工程](agent-framework/advanced/context-engineering.md)
+[Graph 持久化](/docs/frameworks/graph-core/core/persistence) · [缩小大检查点](/docs/frameworks/graph-core/core/persistence#large-state) · [Graph 流式输出](graph-core/core/streaming.md) · [Agent 上下文工程](agent-framework/advanced/context-engineering.md)
 
 ## 框架演进方案
 

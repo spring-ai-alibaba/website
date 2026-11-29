@@ -14,3 +14,7 @@ Align the [Alibaba, Extensions, and Spring AI BOMs](versions.md) with Spring Boo
 - Extensions updates DashScope native model routing, image, audio and video generation, and the [Bailian Knowledge API](/integration/rag/bailian-knowledge). AnalyticDB, OceanBase, Alibaba OpenSearch, Tablestore and Tair support [precomputed embeddings](/integration/rag/vectordbs/precomputed-embeddings). Tika extraction is capped by default.
 
 [Alibaba release](https://github.com/alibaba/spring-ai-alibaba/releases/tag/v2.1.0.0) · [Spring AI GA blog](https://spring.io/blog/2026/11/20/spring-ai-2-1-0-GA-available-now/) · [Spring AI upgrade guide](https://docs.spring.io/spring-ai/reference/2.1-SNAPSHOT/upgrading/spring-ai-2-1.html)
+
+## Upgrade when checkpoints grow too large
+
+If long conversations, documents, or search results slow down checkpoint writes or recovery, see [how to reduce checkpoint size](/docs/frameworks/graph-core/core/persistence#large-state). If you already have `2.1.0.0` checkpoints, use a Graph Core build that includes the checkpoint bridge and follow the [upgrade and migration guide](/docs/frameworks/graph-core/core/checkpoint-rolling-upgrade) to keep existing progress while rolling out the optimizations.
