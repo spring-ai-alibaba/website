@@ -5,6 +5,8 @@ description: "Enable transactional Redis checkpoints with body offloading, safe 
 
 # Redis single-primary checkpoints
 
+When upgrading from 2.1.0.0, follow the [rolling upgrade guide](/docs/frameworks/graph-core/core/checkpoint-rolling-upgrade) first. The storage marker selects the write mode for existing data.
+
 Managed checkpoints were verified on a single Redis 7.4 primary. Checkpoints use `checkpoint-v1`. Nodes keep using `state.value(...)` and their existing `KeyStrategy`. The saver publishes checkpoint records, body versions, child links, and reference counts in one atomic write after checking the dependencies inside Redis. [Redis transactions and scripting](https://redis.io/docs/latest/develop/using-commands/transactions/)
 
 ## Configure the saver
@@ -21,7 +23,6 @@ import com.alibaba.cloud.ai.graph.checkpoint.savers.redis.RedisSaver;
 
 var saver = RedisSaver.builder()
         .redisson(redissonClient)
-        .managedCheckpoints(true)
         .build();
 var blobs = new RedisCheckpointBlobStore(redissonClient, "support-workflow");
 var config = CompileConfig.builder()

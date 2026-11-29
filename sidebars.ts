@@ -73,6 +73,7 @@ const sidebars: SidebarsConfig = {
             'frameworks/graph-core/core/mongodb-checkpoint',
             'frameworks/graph-core/core/redis-checkpoint',
             'frameworks/graph-core/core/local-checkpoint',
+            'frameworks/graph-core/core/checkpoint-rolling-upgrade',
             'frameworks/graph-core/core/streaming',
           ],
         },

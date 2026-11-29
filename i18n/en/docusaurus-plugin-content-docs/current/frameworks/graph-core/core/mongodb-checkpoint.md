@@ -5,6 +5,8 @@ description: "Offload state by key, recover legacy checkpoints, and manage concu
 
 # MongoDB replica set checkpoints
 
+When upgrading from 2.1.0.0, follow the [rolling upgrade guide](/docs/frameworks/graph-core/core/checkpoint-rolling-upgrade) first. The storage marker selects the write mode for existing data.
+
 Transactional checkpoints were verified on MongoDB 7.0 replica sets. When enabled, the saver stores one `checkpoint-v1` record per checkpoint and publishes inline state, offloaded bodies, delta references, and parent-to-child links in one transaction. Transactions use `snapshot` reads and `majority` commits. Nodes keep using `state.value(...)` and their existing `KeyStrategy`. [MongoDB transactions](https://www.mongodb.com/docs/manual/core/transactions/)
 
 ## Configure the saver
@@ -20,7 +22,6 @@ import com.alibaba.cloud.ai.graph.checkpoint.savers.mongo.MongoSaver;
 var saver = MongoSaver.builder()
         .client(mongoClient)
         .databaseName("check_point_db")
-        .managedCheckpoints(true)
         .build();
 var blobs = new MongoCheckpointBlobStore(mongoClient, "check_point_db", "support-workflow");
 var config = CompileConfig.builder()

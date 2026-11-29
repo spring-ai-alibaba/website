@@ -5,6 +5,8 @@ description: "启用 Oracle 事务检查点，恢复已有状态并管理外置�
 
 # Oracle 检查点
 
+从 2.1.0.0 升级时，请先按[滚动升级指南](/docs/frameworks/graph-core/core/checkpoint-rolling-upgrade)部署桥接版。存量写入模式由存储侧标记决定。
+
 Graph Core 在 Oracle Database 23ai 上支持事务检查点，已用 Oracle Database Free 23.7 验证。开启事务模式后，同一个数据库事务保存 `checkpoint-v1`、外置正文、Delta 引用和父子检查点链接。已有内联配置可继续使用。新版 saver 可直接读取已发布的裸 state，并保留原有的序列化器校验。
 
 ## 启用事务检查点
@@ -20,8 +22,7 @@ import com.alibaba.cloud.ai.graph.checkpoint.savers.oracle.OracleSaver;
 
 var saver = OracleSaver.builder()
         .dataSource(dataSource)
-        .managedCheckpoints(true)
-        .createOption(CreateOption.CREATE_NONE)
+                .createOption(CreateOption.CREATE_NONE)
         .build();
 var blobs = new OracleCheckpointBlobStore(dataSource, "support-workflow");
 var config = CompileConfig.builder()
@@ -37,7 +38,7 @@ var config = CompileConfig.builder()
 
 ## 迁移和切换
 
-1. **初始化 schema。** 由一个迁移实例使用 `managedCheckpoints(true)` 和 `CREATE_IF_NOT_EXISTS`。账号需能在目标 schema 建表、索引、序列和触发器。初始化按原 `saved_at` 回填检查点顺序，时间相同的旧行用检查点 ID 确定顺序。迁移保留已有状态及归档。安排 DDL 窗口，并检查是否存在重复的活动线程名。
+1. **初始化 schema。** 由一个迁移实例使用 `CREATE_IF_NOT_EXISTS`。在存量 schema 上同时使用 `managedCheckpoints(true)` 安装写入保护。账号需能在目标 schema 建表、索引、序列和触发器。初始化按原 `saved_at` 回填检查点顺序，时间相同的旧行用检查点 ID 确定顺序。迁移保留已有状态及归档。安排 DDL 窗口，并检查是否存在重复的活动线程名。
 2. **升级读写方。** 确认读端支持 `checkpoint-v1`，再把每个线程的写入方切换到事务模式。保持原序列化器，排空旧实例的执行、写入和归档任务。
 3. **激活事务写入。** 调用 `saver.activateManagedCheckpointWrites()`。切换会等待在途检查点写入，之后触发器拒绝旧版检查点写入。这是单向切换，回退的应用也必须支持事务写入。切换后可按键灰度开启外置和 Delta。
 

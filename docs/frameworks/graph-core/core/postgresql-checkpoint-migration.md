@@ -5,6 +5,8 @@ description: "从裸 state 滚动切换到 checkpoint-v1，并配置归档保留
 
 # PostgreSQL 检查点迁移与运维
 
+从 2.1.0.0 升级时，请先按[滚动升级指南](/docs/frameworks/graph-core/core/checkpoint-rolling-upgrade)部署桥接版。存量写入模式由存储侧标记决定。
+
 本指南针对包含 [PostgreSQL 检查点改造](postgresql-checkpoint.md) 的 Graph Core 构建。新版可直接恢复已发布的裸 state 检查点。切换后统一写 `checkpoint-v1`，已有记录无需按线程重写。版本识别使用存储层标记，业务 state 中的同名键仍按业务字段读取。
 
 ## 新库和已有库

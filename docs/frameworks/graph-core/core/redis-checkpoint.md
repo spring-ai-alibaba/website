@@ -5,6 +5,8 @@ description: "启用 Redis 单主事务检查点，按键外置正文并安全�
 
 # Redis 单主检查点
 
+从 2.1.0.0 升级时，请先按[滚动升级指南](/docs/frameworks/graph-core/core/checkpoint-rolling-upgrade)部署桥接版。存量写入模式由存储侧标记决定。
+
 托管模式已用 Redis 7.4 单主验证。检查点继续使用 `checkpoint-v1`，业务节点沿用 `state.value(...)` 和原有 `KeyStrategy`。检查点、正文版本、父子关系和引用计数通过一次原子发布提交。应用先读取并准备修改，由 Redis 校验所有依赖后再执行写入。 [Redis 事务与脚本](https://redis.io/docs/latest/develop/using-commands/transactions/)
 
 ## 配置
@@ -21,7 +23,6 @@ import com.alibaba.cloud.ai.graph.checkpoint.savers.redis.RedisSaver;
 
 var saver = RedisSaver.builder()
         .redisson(redissonClient)
-        .managedCheckpoints(true)
         .build();
 var blobs = new RedisCheckpointBlobStore(redissonClient, "support-workflow");
 var config = CompileConfig.builder()
@@ -37,7 +38,7 @@ var config = CompileConfig.builder()
 
 ## 迁移与保留
 
-1. 备份 Redis，继续使用原逻辑数据库、键映射和序列化器。先排空旧 saver 的执行、写入和归档，再切换对应线程。切换后对这些线程统一使用托管写入方。
+1. 备份 Redis，继续使用原逻辑数据库、键映射和序列化器。先排空旧 Saver 的执行、写入和归档，调用 `activateManagedCheckpointWrites()`，再重新构建 Saver。
 2. 托管模式直接读取已发布的裸 state。线程首次发生托管写入时，在一次原子发布中复制可识别的历史并保留顺序和 ID。旧键保持原样。已经缺少映射的旧归档，以及使用自定义正文存储的旧历史，需要另外迁移。
 3. 托管模式使用活动历史保留和显式归档裁剪。`ttl(...)` 的正值仍适用于旧的内联模式，托管模式使用默认的 `-1`。每次原子发布最多修改 3,000 个 Redis 键。单个线程的历史迁移、分叉或归档裁剪超出该上限时，该次操作会整体拒绝。
 
