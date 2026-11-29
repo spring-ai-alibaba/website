@@ -2,7 +2,7 @@
 title: 2.1.x 新特性与迁移
 ---
 
-# 升级到 2.1.0.0
+# 升级到 2.1.0.1
 
 更新 Spring AI Alibaba 和 Extensions 为 2.1.0.0、Spring AI 为 2.1.0，并使用 Spring Boot 4.2.0。完整依赖组合见[版本与依赖](versions.md)。
 
@@ -14,11 +14,11 @@ title: 2.1.x 新特性与迁移
 - [DecisionModel](frameworks/agent-framework/tutorials/models.md#使用-decisionmodel-分类和路由)提供有类型的选择、判断和评分。Graph 分类节点可直接使用它，RAG 也可使用基于决策的文档过滤和重排。
 - Graph 保留原始结束原因、`FinishReasonCategory` 和最终用量。受内容过滤拦截的输出跳过工具分发。自定义路由应把类型化拒答交还调用者处理。
 
-[Spring AI Alibaba 发布说明](https://github.com/alibaba/spring-ai-alibaba/releases/tag/v2.1.0.0) · [Spring AI GA 博客](https://spring.io/blog/2026/11/20/spring-ai-2-1-0-GA-available-now/)
+[Spring AI Alibaba 发布说明](https://https://github.com/alibaba/spring-ai-alibaba/releases/tag/v2.1.0.1) · [Spring AI GA 博客](https://spring.io/blog/2026/11/20/spring-ai-2-1-0-GA-available-now/)
 
 ## 检查点过大时怎么升级
 
-如果长对话、文档或检索结果让检查点写入或恢复变慢，先看[如何缩小检查点](/docs/frameworks/graph-core/core/persistence#large-state)。已有 `2.1.0.0` 检查点的应用，可用包含检查点桥接功能的 Graph Core 构建，按[升级与迁移指南](/docs/frameworks/graph-core/core/checkpoint-rolling-upgrade)保留旧进度并分阶段启用优化。
+如果长对话、文档或检索结果让检查点写入或恢复变慢，先看[如何缩小检查点](/docs/frameworks/graph-core/core/persistence#large-state)。已有 `2.1.0.0` 检查点的应用，可升级到 Graph Core `2.1.0.1`，按[升级与迁移指南](/docs/frameworks/graph-core/core/checkpoint-rolling-upgrade)保留旧进度并分阶段启用优化。
 
 ## 模型与协议
 
@@ -35,4 +35,4 @@ title: 2.1.x 新特性与迁移
 - [预计算向量](/integration/rag/vectordbs/precomputed-embeddings)可直接写入 AnalyticDB、OceanBase、阿里云 OpenSearch、Tablestore 和 Tair，并用同维度向量检索。
 - Extensions [Tika 解析器](/integration/rag/document-parsers#tika-提取上限)默认限制为每份文档 1,000 万字符，可在构造时传入明确上限。
 
-[Extensions 发布说明](https://github.com/spring-ai-alibaba/spring-ai-extensions/releases/tag/v2.1.0.0)
+[Extensions 发布说明](https://github.com/spring-ai-alibaba/spring-ai-extensions/releases/tag/v2.1.0.1)

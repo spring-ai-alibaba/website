@@ -29,7 +29,7 @@ Spring AI Alibaba 扩展了 Spring AI 的 Tool Calling 功能，提供了多种�
 
 ## DashScope 工具执行
 
-Extensions 2.1.0.0 的 `DashScopeAsyncToolCallingManager` 和 ARMS 集成使用的 `ObservableToolCallingManager` 都使用请求绑定的回调。用 `ChatClient` 让工具 Advisor 执行模型返回的完整调用。通过 `ChatModel.call(Prompt)` 接入时，需要由应用负责运行工具并回传结果。
+Extensions 2.1.0.1 的 `DashScopeAsyncToolCallingManager` 和 ARMS 集成使用的 `ObservableToolCallingManager` 都使用请求绑定的回调。用 `ChatClient` 让工具 Advisor 执行模型返回的完整调用。通过 `ChatModel.call(Prompt)` 接入时，需要由应用负责运行工具并回传结果。
 
 ```java
 ChatResponse reply = chatClient.prompt()
@@ -89,7 +89,7 @@ var result = toolCallingManager.executeToolCalls(originalPrompt, reply, decision
 
 [Session Memory](../chatclient.md#session-memory) · [Spring AI 2.1 工具确认参考](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-docs/src/main/antora/modules/ROOT/pages/api/tools/tool-call-confirmation.adoc)
 
-[Extensions 2.1.0.0 发布说明](https://github.com/spring-ai-alibaba/spring-ai-extensions/releases/tag/v2.1.0.0)
+[Extensions 2.1.0.1 发布说明](https://github.com/spring-ai-alibaba/spring-ai-extensions/releases/tag/v2.1.0.1)
 
 ## 详细使用说明
 
@@ -105,7 +105,7 @@ var result = toolCallingManager.executeToolCalls(originalPrompt, reply, decision
 <dependency>
     <groupId>com.alibaba.cloud.ai</groupId>
     <artifactId>spring-ai-alibaba-starter-tool-calling-python</artifactId>
-    <version>2.1.0.0</version>
+    <version>2.1.0.1</version>
 </dependency>
 ```
 

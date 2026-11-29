@@ -266,7 +266,7 @@ var agent = ReactAgent.builder()
 
 ## 完整示例
 
-`HumanInTheLoopExample` 的 `main` 会依次演示条件审批、四类决策、多工具批次和嵌套工作流。请使用包含上述 HITL API 的框架源码构建示例，运行时设置 `AI_DASHSCOPE_API_KEY`。使用 2.1.0.0 发布包时，可以查阅该版本对应的示例。 [完整 Java 示例](https://github.com/alibaba/spring-ai-alibaba/blob/main/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/advanced/HumanInTheLoopExample.java) · [2.1.0.0 示例](https://github.com/alibaba/spring-ai-alibaba/blob/v2.1.0.0/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/advanced/HumanInTheLoopExample.java)
+`HumanInTheLoopExample` 的 `main` 会依次演示条件审批、四类决策、多工具批次和嵌套工作流。使用 Spring AI Alibaba `2.1.0.1` 运行示例，并设置 `AI_DASHSCOPE_API_KEY`。使用 2.1.0.0 发布包时，可以查阅该版本对应的示例。 [完整 Java 示例](https://github.com/alibaba/spring-ai-alibaba/blob/main/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/advanced/HumanInTheLoopExample.java) · [2.1.0.0 示例](https://github.com/alibaba/spring-ai-alibaba/blob/v2.1.0.0/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/advanced/HumanInTheLoopExample.java)
 
 ## 相关文档
 

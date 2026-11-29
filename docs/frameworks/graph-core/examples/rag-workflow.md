@@ -110,7 +110,7 @@ var result = graph.invoke(Map.of("question", question, "query", question), confi
 
 ## 使用内置检索节点
 
-从包含 `KnowledgeRetrievalNode.Builder.documentRetriever(...)` 的主仓库构建版本开始，内置节点可直接接收 `DocumentRetriever`。使用该入口时，把召回数量、相似度和过滤策略配置在检索器上。发布版 2.1.0.0 可以使用上面的 `NodeAction`。
+从 Spring AI Alibaba `2.1.0.1` 开始，可用 `KnowledgeRetrievalNode.Builder.documentRetriever(...)` 配置内置节点。把召回数量、相似度和过滤策略配置在检索器上。发布版 2.1.0.0 可以使用上面的 `NodeAction`。
 
 ```java
 import com.alibaba.cloud.ai.graph.node.KnowledgeRetrievalNode;

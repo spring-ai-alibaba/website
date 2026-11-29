@@ -51,7 +51,7 @@ var result = graph.invoke(Map.of(), approved.withResume()).orElseThrow();
 
 ## 检查点太大，怎么优化 {#large-state}
 
-只需要恢复会话和流程时，配置 Saver 就够了。如果检查点写入或加载变慢，再按使用情况选顶层状态键。以下选项需要包含本轮改造的 Graph Core 构建，按键开启，默认关闭。业务节点仍用普通的 state API。
+只需要恢复会话和流程时，配置 Saver 就够了。如果检查点写入或加载变慢，再按使用情况选顶层状态键。Graph Core `2.1.0.1` 提供以下选项，按键开启，默认关闭。业务节点仍用普通的 state API。
 
 | 需要解决的问题 | 配置 |
 | --- | --- |

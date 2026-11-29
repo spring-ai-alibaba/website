@@ -714,7 +714,7 @@ ChatResponse reply = client.prompt()
 
 迁移已有历史时，用 `LegacyChatMemorySessionImporter.importConversation(repository, conversationId, target)`，其中 `target` 是提供显式会话 ID 的 `CreateSessionRequest`。同一来源和目标可以重试导入。工具确认恢复时，用同一会话 ID 发送新生成的工具结果消息。
 
-[DashScope 工具执行与恢复](toolcalls/tool-calls.md#调用确认与恢复) · [Extensions Session Memory 配置](https://github.com/spring-ai-alibaba/spring-ai-extensions/tree/v2.1.0.0#chatmemory)
+[DashScope 工具执行与恢复](toolcalls/tool-calls.md#调用确认与恢复) · [Extensions Session Memory 配置](https://github.com/spring-ai-alibaba/spring-ai-extensions/tree/v2.1.0.1#chatmemory)
 
 [Session Memory 参考](https://docs.spring.io/spring-ai/reference/api/session.html) · [ChatMemory 迁移](https://docs.spring.io/spring-ai/reference/upgrade-notes.html)
 

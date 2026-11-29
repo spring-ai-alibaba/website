@@ -15,7 +15,7 @@ description: "用可本地运行的客服工单图学习状态、节点和条件
 <dependency>
     <groupId>com.alibaba.cloud.ai</groupId>
     <artifactId>spring-ai-alibaba-graph-core</artifactId>
-    <version>2.1.0.0</version>
+    <version>2.1.0.1</version>
 </dependency>
 ```
 

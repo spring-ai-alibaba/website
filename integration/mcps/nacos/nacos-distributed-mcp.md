@@ -31,13 +31,13 @@ Spring AI 通过集成 MCP 官方的 java sdk，让 Spring Boot 开发者可以�
     <dependency>
         <groupId>com.alibaba.cloud.ai</groupId>
         <artifactId>spring-ai-alibaba-starter-dashscope</artifactId>
-        <version>2.1.0.0</version>
+        <version>2.1.0.1</version>
     </dependency>
 
     <dependency>
         <groupId>com.alibaba.cloud.ai</groupId>
         <artifactId>spring-ai-alibaba-starter-mcp-distributed</artifactId>
-        <version>2.1.0.0</version>
+        <version>2.1.0.1</version>
     </dependency>
 
 </dependencies>
@@ -80,7 +80,7 @@ spring:
                 password: nacos
 ```
 
-Extensions 2.1.0.0 使用 MCP Java SDK 2.2.0。从 `nacos.client.sse.connections` 查找 SSE 服务，从 `nacos.client.streamable.connections` 查找 HTTP 服务。各连接可配置自己的 Nacos 命名空间，并通过 `service-name` 与 `version` 指向注册记录。 通过 `streamable.connections` 也可发现 [已注册的 Modern MCP](nacos-registery-mcp.md#注册-modern-mcp-服务)，连接会根据记录选择传输。
+Extensions 2.1.0.1 使用 MCP Java SDK 2.2.0。从 `nacos.client.sse.connections` 查找 SSE 服务，从 `nacos.client.streamable.connections` 查找 HTTP 服务。各连接可配置自己的 Nacos 命名空间，并通过 `service-name` 与 `version` 指向注册记录。 通过 `streamable.connections` 也可发现 [已注册的 Modern MCP](nacos-registery-mcp.md#注册-modern-mcp-服务)，连接会根据记录选择传输。
 
 `SYNC` 和 `ASYNC` 均支持列出工具（`listTools`）与调用工具（`callTool`）。根据客户端类型注入 `distributedSyncToolCallback` 或 `distributedAsyncToolCallback`，把该 provider 返回的回调绑定到 ChatClient。
 

@@ -268,7 +268,7 @@ var documents = retriever.retrieve(query);
 
 使用混合检索时，在同一个查询位置换用 `HybridElasticsearchRetriever.FILTER_EXPRESSION`。数值字段按索引实际映射传入，避免先把 long 值转换为 int。可把所选检索器交给 `RetrievalAugmentationAdvisor`。
 
-[Extensions RAG 模块](https://github.com/spring-ai-alibaba/spring-ai-extensions/tree/v2.1.0.0/rag/spring-ai-alibaba-rag)
+[Extensions RAG 模块](https://github.com/spring-ai-alibaba/spring-ai-extensions/tree/v2.1.0.1/rag/spring-ai-alibaba-rag)
 
 ## 使用百炼托管知识库
 
