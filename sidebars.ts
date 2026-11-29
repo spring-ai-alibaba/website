@@ -71,6 +71,7 @@ const sidebars: SidebarsConfig = {
             'frameworks/graph-core/core/mysql-checkpoint',
             'frameworks/graph-core/core/oracle-checkpoint',
             'frameworks/graph-core/core/mongodb-checkpoint',
+            'frameworks/graph-core/core/redis-checkpoint',
             'frameworks/graph-core/core/streaming',
           ],
         },
