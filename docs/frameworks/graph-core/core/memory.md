@@ -24,7 +24,7 @@ static List<Message> toChatMessages(List<Map<String, String>> messages) {
 
 [示例源码](https://github.com/alibaba/spring-ai-alibaba/blob/main/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/graph/core/MemoryExample.java)
 
-`MemoryExample.addShortTermMemory(ChatClient.Builder)` 展示两轮请求。想先验证同一会话续写和不同会话隔离，可运行无需模型的[对话持久化示例](../examples/persistence.md)。长时间保留会话时，在业务层控制传给模型的历史长度。
+`MemoryExample.addShortTermMemory(ChatClient.Builder)` 展示两轮请求。想先验证同一会话续写和不同会话隔离，可运行无需模型的[对话持久化示例](../examples/persistence.md)。长时间保留会话时，在业务层控制传给模型的历史长度。如果完整消息历史也使检查点越来越大，可[按键保存消息增量](/docs/frameworks/graph-core/core/persistence#large-state)。
 
 ## 长期内存
 

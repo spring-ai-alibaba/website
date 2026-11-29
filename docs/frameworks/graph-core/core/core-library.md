@@ -58,7 +58,7 @@ public static void conditionalEdgesExample() throws GraphStateException {
 
 ## 序列化
 
-运行期间，Graph Core 会复制状态并将其交给节点或写入检查点。状态里优先存放字符串、数值、列表、Map 和可由所选序列化器读写的业务对象。模型客户端、连接、线程池等运行期依赖应通过节点构造参数或运行配置传入。自定义状态类型应使用同一序列化器验证写入、读回和恢复。
+运行期间，Graph Core 会复制状态并将其交给节点或写入检查点。状态里优先存放字符串、数值、列表、Map 和可由所选序列化器读写的业务对象。模型客户端、连接、线程池等运行期依赖应通过节点构造参数或运行配置传入。自定义状态类型应使用同一序列化器验证写入、读回和恢复。如果少数状态键包含大文档或检索结果，导致检查点写入或恢复变慢，参见[按键缩小检查点](/docs/frameworks/graph-core/core/persistence#large-state)。
 
 示例用默认序列化器将一个 Java record 写入状态，下一节点再用类型化的 `value` 读取。
 
@@ -128,4 +128,4 @@ public static List<String> trace(boolean fail) throws GraphStateException {
 
 运行 `GraphLifecycleExample`，对比成功的 `[before:work, after:work]` 和失败的 `[before:work, error:work]`。在并行图中，监听器写入的共享记录需要支持并发。需要限制尝试次数或配置重试时，参见[节点超时和重试](../examples/runtime-preview.md#节点超时和重试)。
 
-需要跨执行保存状态时，见[持久化](persistence.md)。需要跨会话复用业务数据时，见[内存管理](memory.md)。
+需要跨执行保存状态时，见[持久化](/docs/frameworks/graph-core/core/persistence)。需要跨会话复用业务数据时，见[内存管理](memory.md)。

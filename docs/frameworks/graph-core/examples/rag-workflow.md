@@ -129,6 +129,6 @@ NodeAction retrieve = KnowledgeRetrievalNode.builder()
 
 - 把检索服务的超时和权限错误当作执行错误处理。命中为空或证据不足走业务分支。需要多来源时，在 Graph 中明确编排各检索器及其失败策略，再合并结果。
 - 如果需要先用 Agent 搜集资料，再进行统一校验，可以替换检索节点，保留 `evidence` 输出约定。对生成答案的引用再加校验节点，预算用尽时返回证据不足或交给人工复核。
-- 配置检查点时，按数据保留要求选择存储内容。长文本可以保存为受权限约束的证据引用，在生成前按需读取。避免把客户端、凭据或整库内容放进图状态。
+- 配置检查点时，按数据保留要求选择存储内容。长文本可以保存为受权限约束的证据引用，在生成前按需读取。如果业务需要把检索正文保存在图状态中，且它拖慢了检查点写入或恢复，参见[按键外置大状态](/docs/frameworks/graph-core/core/persistence#large-state)。避免把客户端、凭据或整库内容放进图状态。
 
-[Graph 状态与持久化](../core/persistence.md) · [条件循环与迭代修订](review-loop.md) · [Agentic RAG](../../agent-framework/advanced/rag.md#agentic-rag)
+[Graph 状态与持久化](/docs/frameworks/graph-core/core/persistence) · [条件循环与迭代修订](review-loop.md) · [Agentic RAG](../../agent-framework/advanced/rag.md#agentic-rag)
