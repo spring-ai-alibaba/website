@@ -86,10 +86,10 @@ dependencies {
 
 | Property | Description | Default |
 |----------|-------------|---------|
-| spring.ai.google.genai.chat.model | 支持的 [Google GenAI Chat models](https://ai.google.dev/gemini-api/docs/models) 包括 `gemini-2.5-flash`、`gemini-2.5-flash-lite`、`gemini-pro` 和 `gemini-1.5-flash`。 | gemini-2.5-flash |
+| spring.ai.google.genai.chat.model | 部署环境可用的 [Gemini 模型 ID](https://ai.google.dev/gemini-api/docs/models)。 | gemini-2.5-flash |
 | spring.ai.google.genai.chat.response-mime-type | 生成的候选文本的输出响应 mimetype。 | `text/plain`:（默认）文本输出或 `application/json`: JSON 响应。 |
 | spring.ai.google.genai.chat.google-search-retrieval | 使用 Google search Grounding 功能 | `true` 或 `false`，默认 `false`。 |
-| spring.ai.google.genai.chat.temperature | 控制输出的随机性。值可以在 [0.0,1.0] 范围内（包含）。接近 1.0 的值将产生更多样化的响应，而接近 0.0 的值通常会导致生成器的响应不那么令人惊讶。 | 0.7 |
+| spring.ai.google.genai.chat.temperature | 控制采样随机性，取值按所选模型确定。 | 模型默认值 |
 | spring.ai.google.genai.chat.top-k | 采样时要考虑的最大 tokens 数。生成器使用组合的 Top-k 和 nucleus sampling。Top-k sampling 考虑 topK 最可能的 tokens 集合。 | - |
 | spring.ai.google.genai.chat.top-p | 采样时要考虑的最大累积概率。生成器使用组合的 Top-k 和 nucleus sampling。Nucleus sampling 考虑概率总和至少为 topP 的最小 tokens 集合。 | - |
 | spring.ai.google.genai.chat.candidate-count | 要返回的生成响应消息数。此值必须在 [1, 8] 范围内（包含）。默认为 1。 | 1 |
@@ -97,6 +97,8 @@ dependencies {
 | spring.ai.google.genai.chat.frequency-penalty | 用于减少重复的频率惩罚。 | - |
 | spring.ai.google.genai.chat.presence-penalty | 用于减少重复的存在惩罚。 | - |
 | spring.ai.google.genai.chat.thinking-budget | 思考过程的思考预算。 | - |
+| spring.ai.google.genai.chat.thinking-level | 支持时按级别控制推理。 | 模型默认值 |
+| spring.ai.google.genai.chat.include-thoughts | 读取思考内容并保留工具调用需要的思考签名。 | false |
 | spring.ai.google.genai.chat.tool-names | 按名称标识的工具列表，用于在单个 prompt 请求中启用 function calling。具有这些名称的工具必须存在于 ToolCallback 注册表中。 | - |
 | spring.ai.google.genai.chat.tool-callbacks | 要注册到 ChatModel 的 Tool Callbacks。 | - |
 | spring.ai.google.genai.chat.safety-settings | 用于控制安全过滤器的安全设置列表，如 [Google GenAI Safety Settings](https://ai.google.dev/gemini-api/docs/safety-settings) 所定义。每个安全设置可以有一个 method、threshold 和 category。 | - |
@@ -176,6 +178,26 @@ spring.ai.google.genai.chat.tool-choice.allowed-function-names[0]=get_weather
 
 允许的工具名仅在 `ANY` 和 `VALIDATED` 模式下生效。注册回调、执行工具和读取结果仍遵循 [Spring AI 工具调用](../../toolcalls/tool-calls.md)。
 
+## 推理与工具回放 {#thinking}
+
+Gemini 3 系列使用 `thinking-level`，Gemini 2.5 系列使用 `thinking-budget`。按模型选择其中一项，每次请求只传一种。支持的模型可以用 `spring.ai.google.genai.chat.include-thoughts=true` 保留思考内容和工具调用需要的签名。把工具调用前的完整 `AssistantMessage` 放回后续请求，保留消息片段的顺序。
+
+## 上下文缓存 {#context-caching}
+
+多次使用同一份长文档或固定指令时，可注入 `GoogleGenAiCachedContentService`，创建缓存并保存返回的资源名称。缓存创建前应核对模型的最短输入长度和 TTL。在同一模型、账号与端点下发起后续请求，传入缓存资源名及新的问题。
+
+```java
+var options = GoogleGenAiChatOptions.builder()
+    .model(modelName)
+    .useCachedContent(true)
+    .cachedContentName(cacheName)
+    .build();
+
+var response = chatModel.call(new Prompt("总结文档中的审批要求", options));
+```
+
+想在应用启动时绑定固定缓存，可配置 `spring.ai.google.genai.chat.use-cached-content=true` 和 `spring.ai.google.genai.chat.cached-content-name`。缓存过期后创建新资源并更新名称。[Spring AI Google GenAI Chat 参考](https://docs.spring.io/spring-ai/reference/api/chat/google-genai-chat.html) · [Gemini API 上下文缓存](https://ai.google.dev/gemini-api/docs/caching)
+
 ## Multimodal
 
 Multimodality 是指模型同时理解和处理来自各种（输入）来源的信息的能力，包括 `text`、`pdf`、`images`、`audio` 和其他数据格式。
@@ -198,7 +220,7 @@ var userMessage = UserMessage.builder()
 			.media(List.of(new Media(MimeTypeUtils.IMAGE_PNG, data)))
 			.build();
 
-ChatResponse response = chatModel.call(new Prompt(List.of(this.userMessage)));
+ChatResponse response = chatModel.call(new Prompt(List.of(userMessage)));
 ```
 
 ### PDF

@@ -184,6 +184,8 @@ ReactAgent 的人工审批通过 Graph checkpoint 暂停和恢复。使用同一
 
 远程工具可通过 MCP 的 `ToolCallbackProvider` 注册。见 [MCP 客户端](/integration/mcps/mcp-client-boot-starter-docs) 和 [DashScope 扩展工具](/integration/toolcalls/tool-calls)。
 
+由模型服务执行的工具按提供商配置。例如网页搜索可通过 [OpenAI Responses](/integration/chatmodels/openai-responses#hosted-tools) 或 [Anthropic Claude](/integration/chatmodels/more/anthropic-chat#thinking) 启用。
+
 [可运行的 ToolsExample](https://github.com/alibaba/spring-ai-alibaba/blob/e01219fd20ecfff2dd9d1a1facfe58e5349c3e07/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/tutorials/ToolsExample.java)
 
 ## 流式工具与进度

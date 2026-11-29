@@ -43,7 +43,7 @@ System.out.println(contact.email());
 
 模型服务对 JSON Schema 关键字、顶层形状以及原生输出与工具调用的组合可能有各自的限制。工具策略的结果工具只用于提交最终答案，业务工具仍按已有拦截器、审批和限额执行。顶层数组或标量在原生路径不可用时进入提示词路径。
 
-Spring AI 的 `OpenAiChatModel` 支持原生路径，也可通过百炼的 OpenAI 兼容端点调用支持 JSON Schema 的千问模型。使用 `DashScopeChatModel` 时，原生路径需要采用已实现 `StructuredOutputChatOptions` 的 DashScope HTTP 适配器版本。具体支持范围见[百炼结构化输出](https://help.aliyun.com/zh/model-studio/qwen-structured-output)。
+使用支持 JSON Schema 的模型和端点可启用原生路径。各适配器的版本、选项与示例见 [DashScope](/integration/chatmodels/dashScope#structured-output)、[OpenAI Chat Completions](/integration/chatmodels/openai-chat#structured-outputs) 和 [Anthropic Claude](/integration/chatmodels/more/anthropic-chat#structured-output)。
 
 需要固定策略时，按场景显式设置 `structuredOutputStrategy`。例如，对支持工具调用的模型固定使用工具输出。
 
