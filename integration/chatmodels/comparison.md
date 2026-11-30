@@ -12,7 +12,7 @@
 | --- | --- | --- | --- | --- |
 | [Anthropic Claude](more/anthropic-chat.md) | 文本、PDF、图像 | 支持 | 支持 | Anthropic API |
 | [DashScope](dashScope.md) | 文本、图像、音频、视频 | 支持 | 支持 | 百炼原生端点，Extensions 提供 HTTP 和 SDK |
-| [DeepSeek OpenAI 兼容端点](https://docs.spring.io/spring-ai/reference/api/chat/deepseek-chat.html) | 文本 | 支持 | 支持 | 参见 [原生 DeepSeek 接入](deepseek-chat.md) |
+| [DeepSeek](deepseek-chat.md) | 文本 | 支持 | 支持 | 原生适配器；也可走 [OpenAI 兼容端点](openai-compatible.md) |
 | [Google GenAI](more/google-genai-chat.md) | 文本、PDF、图像、音频、视频 | 支持 | 支持 | Gemini Developer API 或 Vertex AI |
 | [Groq](more/groq-chat.md) | 文本、图像 | 支持 | 支持 | OpenAI 兼容端点 |
 | [Mistral AI](more/mistralai-chat.md) | 文本、图像、音频 | 支持 | 支持 | 模型能力随端点而异 |
@@ -31,6 +31,12 @@
 ## 阿里云百炼
 
 [DashScope](dashScope.md) 由 Spring AI Alibaba Extensions 提供。可通过百炼原生 DashScope API 或 OpenAI 兼容 API 调用 Qwen、GLM、Kimi 等模型，具体入口依据模型文档确定。需要图像或音视频的场景，参见 [DashScope 多模态](../multimodals/dashscope-multimodal.md)。需要分类、明确选项或等级评分的场景，参见 [Decision Models](../decision-models/overview.md)。
+
+## 选择协议和调用层
+
+使用 OpenAI 托管网页搜索或文件查询时，选 [Responses](openai-responses.md)。接入兼容服务器或需要音频输入输出时，核对 [Chat Completions](openai-chat.md) 的支持范围。百炼的原生 HTTP、SDK 与兼容协议的缓存设置不同，升级时先确认所用适配器。 [DashScope 提示词缓存](dashScope.md#prompt-caching)
+
+只发送一次请求、接收模型输出时，通过 [ChatClient](../chatclient.md) 调用。需要跨工具、会话和检查点的任务编排时，将所选 `ChatModel` 交给 [ReactAgent](/docs/frameworks/agent-framework/tutorials/agents)。
 
 ## 旧版集成迁移
 

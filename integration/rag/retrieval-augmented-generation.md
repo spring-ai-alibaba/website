@@ -21,6 +21,10 @@ description: 了解 Spring AI 模块化检索组件、数据接入和 Spring AI 
 
 [Spring AI RAG 参考](https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html) · [两步、Agentic 与混合 RAG](/docs/frameworks/agent-framework/advanced/rag)
 
+### 将同一个检索器交给 Graph 和 Agent
+
+从框架 2.1.0.1 开始，`KnowledgeRetrievalNode.builder().documentRetriever(retriever)` 可以直接接收 Spring AI 的检索器。 要使用内置节点，请显式引入 `com.alibaba.cloud.ai:spring-ai-alibaba-starter-builtin-nodes:2.1.0.1`。已有 `VectorStore` 的节点可以继续用原配置。需要把检索交给 Agent 决定时，在工具内调用同一个 `retriever.retrieve(new Query(question))`，为工具结果保留可引用的文档和片段 ID。先只调用检索器验证权限过滤与召回，再分别验证 Graph 的固定检索和 Agent 的按需检索。 [百炼知识库示例](bailian-knowledge.md#run-bailian-rag)
+
 ## Advisors
 
 Spring AI 使用 `Advisor` API 为常见的 RAG 流程提供开箱即用的支持。
@@ -241,7 +245,7 @@ String answer = chatClient.prompt()
 
 ## Extensions 的 HyDE 与 Elasticsearch 混合检索 {#extensions-hyde-hybrid-search}
 
-在 [版本对照](/docs/versions) 对应的 Extensions BOM 下添加 `com.alibaba.cloud.ai:spring-ai-alibaba-starter-rag`。Elasticsearch 存储与向量配置见 [Elasticsearch 接入](vectordbs/elasticsearch.md)。Extensions 2.0.3.0 的发布验证覆盖 Elasticsearch 9.4.9 检索。索引中的向量维度须与当前嵌入模型一致。
+在 [版本对照](/docs/versions) 对应的 Extensions BOM 下添加 `com.alibaba.cloud.ai:spring-ai-alibaba-starter-rag`。Elasticsearch 存储与向量配置见 [Elasticsearch 接入](vectordbs/elasticsearch.md)。使用与当前 Elasticsearch 客户端依赖兼容的服务版本。索引中的向量维度须与当前嵌入模型一致。
 
 - **HyDE** 用 `HyDeTransformer` 生成与问题对应的假设文档，再由 `HyDeRetriever` 通过向量库召回。将元数据过滤作为 `HyDeRetriever.FILTER_EXPRESSION` 放到查询上下文。
 - **混合检索** 用 `HybridElasticsearchRetriever` 组合 BM25 与 KNN，可通过构建器的 `useRrf(true)` 启用 RRF 融合排序。构造时使用已有索引对应的 `ElasticsearchVectorStoreOptions`、`ElasticsearchClient` 和 `EmbeddingModel`。在查询上下文使用 `HybridElasticsearchRetriever.FILTER_EXPRESSION`。两个检索器都可携带 64 位整型元数据过滤。

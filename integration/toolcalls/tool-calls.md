@@ -27,6 +27,16 @@ Spring AI Alibaba 扩展了 Spring AI 的 Tool Calling 功能，提供了多种�
 - 开发工具（GitHub、JSON 处理、正则表达式等）
 - 其他工具（时间、Python 执行、敏感词过滤等）
 
+## 选择工具的执行入口
+
+| 运行方式 | 注册和执行 |
+| --- | --- |
+| 使用 ChatClient | 通过 `tools(...)` 或 `toolCallbacks(...)` 注册回调，由 `ToolCallingAdvisor` 运行工具循环。已有 Java 函数可包装为 `FunctionToolCallback`。 |
+| 直接调用 ChatModel | 模型返回工具请求。应用把完整请求交给 `ToolCallingManager`，再将工具结果传回模型。 |
+| 使用 ReactAgent | 在 Agent 上注册工具，由框架编排、记录和恢复。对只读、需审批和禁止调用的工具，可配置 `ToolPermissionPolicy`。 [工具审批与恢复](/docs/frameworks/agent-framework/advanced/human-in-the-loop) |
+
+升级时，把 `toolNames(...)` 和按名称查找 Spring Bean 的旧示例换成显式回调。流式输出中的参数增量只用于展示。只有完整的工具调用才进入执行层。 [工具调用迁移](https://docs.spring.io/spring-ai/reference/upgrade-notes.html#upgrading-to-2-1-0)
+
 ## DashScope 工具执行
 
 Extensions 2.1.0.1 的 `DashScopeAsyncToolCallingManager` 和 ARMS 集成使用的 `ObservableToolCallingManager` 都使用请求绑定的回调。用 `ChatClient` 让工具 Advisor 执行模型返回的完整调用。通过 `ChatModel.call(Prompt)` 接入时，需要由应用负责运行工具并回传结果。

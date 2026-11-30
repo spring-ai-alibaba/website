@@ -1,16 +1,15 @@
 # Model Context Protocol (MCP)
 
-> **提示：初次使用 MCP？** 请从我们的 [MCP 入门指南](mcp-client-boot-starter-docs) 开始，快速了解并查看实践示例。
+MCP 用来在应用与外部工具之间建立标准接口。接入现有服务时先确认对方的协议和地址；发布自己的工具时先确认调用方支持的协议。
 
-[Model Context Protocol](https://modelcontextprotocol.org/docs/concepts/architecture) (MCP) 是一个标准化协议，使 AI 模型能够以结构化的方式与外部工具和资源交互。
-可以将其视为 AI 模型与现实世界之间的桥梁——允许它们通过一致的接口访问数据库、API、文件系统和其他外部服务。
-它支持多种传输机制，以在不同环境中提供灵活性。
+| 场景 | 接入指南 |
+| --- | --- |
+| 从 ChatClient 使用远程工具 | [MCP 客户端 Starter](mcp-client-boot-starter-docs.md) |
+| 以 Spring Boot 提供工具 | [MCP 服务端 Starter](mcp-server-boot-starter-docs.md) |
+| 新部署使用 MCP 2026-07-28，或和旧服务并用 | [Modern MCP 配置与迁移](mcp-modern-server-boot-starter-docs.md) |
+| 通过服务名发现、负载均衡或接入 Nacos 网关 | [Nacos MCP](nacos/nacos-mcp.md) |
 
-[MCP Java SDK](https://modelcontextprotocol.io/sdk/java/mcp-overview) 提供了 Model Context Protocol 的 Java 实现，通过同步和异步通信模式实现与 AI 模型和工具的标准化交互。
-
-Spring AI 通过专用的 Boot Starters 和 MCP Java Annotations 全面支持 MCP，使构建能够无缝连接到外部系统的复杂 AI 驱动应用程序变得前所未有的简单。
-这意味着 Spring 开发者可以参与 MCP 生态系统的两个方面——构建消费 MCP 服务器的 AI 应用程序，以及创建将基于 Spring 的服务暴露给更广泛 AI 社区的 MCP 服务器。
-使用 [Spring Initializer](https://start.spring.io) 引导支持 MCP 的 AI 应用程序。
+2.1.x 使用 MCP Java SDK 2.2.0。升级时先保留 SSE、Streamable HTTP 等现有入口，在确认客户端支持后，按连接引入 Modern。先检查工具列表，再实际调用一个只读工具。 [MCP Java SDK](https://modelcontextprotocol.io/sdk/java/mcp-overview)
 
 ## MCP Java SDK 架构
 

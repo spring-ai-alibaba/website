@@ -8,6 +8,8 @@
 
 Spring Image Model API 构建在 Spring AI `Generic Model API` 之上，提供图像特定的抽象和实现。
 
+从 [百炼图像](dashscope-image.md)、[OpenAI 图像](openai-image.md) 或 [Google GenAI 图像](../google-genai.md) 选定适配器后，注入 `ImageModel`，通过 `ImagePrompt` 提交提示词。返回 URL 时按服务有效期读取或保存，返回 Base64 时按响应格式解码。需要生成多张图时，Spring AI 2.1 的通用和提供方选项使用 `n(...)`。 [多模态接入总览](../multimodality.md)
+
 ## API Overview
 
 本节提供了 Spring Image Model API 接口和相关类的指南。

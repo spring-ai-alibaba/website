@@ -12,7 +12,7 @@ spring.ai.chat.client.tool-search-advisor.tool-index-type=regex
 spring.ai.chat.client.tool-search-advisor.max-results=5
 ```
 
-- `regex` 匹配工具名称和描述，适合有明确关键词的目录。
+- `regex` 匹配工具名称，适合有明确关键词的目录。
 - `lucene` 使用关键词索引，可处理较大的目录。
 - `vector` 通过 `VectorStore` 搜索语义相关工具。
 - `decision` 使用 [DecisionModel](../decision-models/overview.md) 选择工具。
@@ -32,3 +32,7 @@ String answer = client.prompt()
 ```
 
 注册工具前按用户权限筛选工具集。索引会话及其淘汰策略用于管理加载状态，工具本身的权限检查仍在执行层生效。自定义逐轮策略和索引配置见 [Spring AI Tool Search Tool](https://docs.spring.io/spring-ai/reference/api/tools/tool-search-tool.html)。
+
+## 在 ReactAgent 中按需发现工具
+
+上面的 starter 用于 ChatClient。使用 ReactAgent 时，可通过框架 2.1.0.1 的 `DeferredToolCatalog` 注册可发现的工具，并设置每轮选择上限。应用加载工具后，执行仍受当前请求的权限规则约束。迁移时先选一个只需单一工具的请求验证选择结果，再用未获授权的工具验证执行规则。 [ReactAgent 延迟加载工具](/docs/frameworks/agent-framework/advanced/context-engineering#deferred-tools)

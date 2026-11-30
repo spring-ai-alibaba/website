@@ -42,9 +42,15 @@ spring:
 
 Modern 连接会把 `endpoint` 追加到 `url`。若 `url` 已包含 `/mcp`，需调整配置以避免请求到 `/mcp/mcp`。同步和异步模式分别由自动配置的同步、异步 Tool Callback Provider 聚合两种协议的工具。升级时分别检查两类连接的工具列表和实际调用。
 
+### 验证切换
+
+1. 先启动旧服务和 Modern 服务，为它们使用独立的连接名称。
+2. 对 Modern 服务检查客户端实际请求路径。若服务前缀是 `/api`、端点是 `/mcp`，则配置 `url: https://host.example/api`、`endpoint: /mcp`。
+3. 分别列出两条连接的工具并各调用一次。若工具列表依据用户身份变化，用两个权限不同的用户重复验证。 [客户端作用域](mcp-client-boot-starter-docs.md#modern-连接的身份与列表)
+
 ## 迁移现有处理器
 
-- 服务器发起的 elicitation、sampling 和 roots 请求使用多轮往返。返回 `InputRequiredResult`，客户端收集输入后携带 `inputResponses` 和服务端签发的 `requestState` 重试。多副本部署时共享用于密封状态的密钥。
+- 服务器发起的 elicitation、sampling 和 roots 请求使用多轮往返。返回 `InputRequiredResult`，客户端收集输入后携带 `inputResponses` 和服务端签发的 `requestState` 重试。多副本部署时，给所有实例配置相同的 `spring.ai.mcp.server.modern.request-state-secret`（至少 32 字节）。未配置时每个实例使用自己的随机密钥，重试需回到原实例。
 - 进度通过同步或异步 notifier 推送。列表变化和资源更新通过 `subscriptions/listen` 接收。
 - HTTP 网关应保留 `Mcp-Method`、`MCP-Protocol-Version` 及适用方法的 `Mcp-Name`，并按原协议处理请求和响应。
 

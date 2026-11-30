@@ -131,6 +131,8 @@ public class DistributedApplication {
 - ASYNC：导入 Bean 名称为 distributedAsyncToolCallback
 - SYNC：导入 Bean 名称为 distributedSyncToolCallback
 
+应用已有本地工具时，合并回调应明确处理重名。Spring AI Alibaba 的 Nacos 配置集成优先采用本地回调。客户端的服务名、版本和命名空间要与注册记录一致。如升级后只能发现旧工具，先在记录中检查 Modern 协议和实例地址，再用同一个客户端类型重试。
+
 ## 验证
 
 为 webflux-mcp-server 服务注册两个实例（演示是以本地启动，分别暴露 21000、21001 端口号）

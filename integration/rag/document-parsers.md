@@ -386,3 +386,5 @@ List<Document> documents = parser.parse(resource.getInputStream());
 在批量导入时记录并单独处理失败文档。例如，先按文件大小筛查，或拆分异常大的文件后重新导入。
 
 [Extensions 2.1.0.1 发布说明](https://github.com/spring-ai-alibaba/spring-ai-extensions/releases/tag/v2.1.0.1)
+
+如果业务必须接收更大的文件，可按允许的最大文本量调整上限，并在导入接口处理解析失败。已有代码使用 Spring AI 的 `TikaDocumentReader` 时，使用 [ETL 中 Reader 的字符上限配置](etl-pipeline.md#限制-tika-提取字符数)。

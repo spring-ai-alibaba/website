@@ -1,5 +1,7 @@
 # Nacos 的 mcp 配置
 
+现有 MCP 服务如果按地址直连，使用 [Spring AI 客户端](../mcp-client-boot-starter-docs.md)。需要按服务名发现实例时，依次完成 [注册服务](nacos-registery-mcp.md) 和 [分布式客户端接入](nacos-distributed-mcp.md)。通过统一入口对接不同后端时，配置 [Nacos MCP 网关](nacos-gateway-mcp.md)。新旧协议并存时，先保留现有记录，再注册并验证 Modern 服务。
+
 ## 安装
 
 nacos 下载页面：[Nacos Server 下载页面](https://nacos.io/download/nacos-server/?spm=5238cd80.2ef5001f.0.0.3f613b7cz5Lc7o)

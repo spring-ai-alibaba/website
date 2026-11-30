@@ -162,3 +162,9 @@ KnowledgeStoreImpl knowledgeStore = vectorStore.getKnowledgeStore();
 ```
 
 原生客户端使您可以访问可能未通过 `VectorStore` 接口公开的 Tablestore 特定功能和操作。
+
+## 导入已有向量 {#precomputed-embeddings}
+
+Extensions 2.1.0.0 起 的 Tablestore 适配器支持 `upsert(List<EmbeddedDocument>)` 和 `similaritySearch(float[], SearchRequest)`。当向量由外部服务生成时，先核对索引的维度，并对需要增量更新的文档复用业务 ID。 [预计算向量示例](../precomputed-embeddings.md)
+
+写入前核对知识库索引返回的维度与外部服务的向量宽度。

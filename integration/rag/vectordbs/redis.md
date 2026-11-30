@@ -223,3 +223,8 @@ if (nativeClient.isPresent()) {
 
 原生客户端使您可以访问可能未通过 `VectorStore` 接口公开的 Redis 特定功能和操作。
 
+## 导入已有向量 {#precomputed-embeddings}
+
+Spring AI 2.1 的 Redis 适配器支持 `upsert(List<EmbeddedDocument>)` 和 `similaritySearch(float[], SearchRequest)`。当向量由外部服务生成时，先核对索引的维度，并对需要增量更新的文档复用业务 ID。 [预计算向量示例](precomputed-embeddings.md)
+
+应用使用语义缓存时，升级到 2.1 需要提供 `SemanticCacheScopeResolver`。使用已认证的租户或用户解析作用域，并验证不同权限的请求不会共用缓存。

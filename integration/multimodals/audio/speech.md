@@ -8,6 +8,10 @@ Spring AI 通过 `TextToSpeechModel` 和 `StreamingTextToSpeechModel` 接口为 
 <!-- - [Eleven Labs Text-To-Speech API](speech/elevenlabs-speech.md) -->
 - [DashScope Text-To-Speech API](speech/dashscope-speech.md)
 
+- [Google GenAI Speech API](../google-genai.md)
+
+OpenAI 从 Spring AI 2.1 开始输出实际的流式音频块。按顺序转发或拼接这些字节，使用流结束事件判断交付完成。此前假设每次订阅只收到一个完整音频的代码需要调整。 [OpenAI 语音](speech/openai-speech.md)
+
 ## Common Interface
 
 所有 TTS 提供者实现以下共享接口：
