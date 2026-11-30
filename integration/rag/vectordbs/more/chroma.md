@@ -289,3 +289,6 @@ docker run -it --rm --name chroma -p 8000:8000 ghcr.io/chroma-core/chroma:1.0.0
 
 在 `http://localhost:8000/api/v1` 启动 chroma 存储
 
+## 导入已有向量 {#precomputed-embeddings}
+
+Spring AI 2.1 的 Chroma 适配器支持 `upsert(List<EmbeddedDocument>)` 和 `similaritySearch(float[], SearchRequest)`。当向量由外部服务生成时，先核对索引的维度，并对需要增量更新的文档复用业务 ID。 [预计算向量示例](../precomputed-embeddings.md)

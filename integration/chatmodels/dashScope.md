@@ -173,6 +173,8 @@ String result = chatClient.prompt()
 
 原生同步读取超时由 `spring.ai.dashscope.read-timeout` 设置，单位为秒。流式总超时覆盖排队和完整响应。默认每次尝试只发送一次 POST。排查认证失败时检查 Key、地域和工作空间。排查首包慢时区分连接池排队、连接建立和模型生成首块所花的时间。
 
+升级到 2.1.0.1 后，先发一条同步请求并完成一次流式请求，再主动断开一次前端订阅。完整流应按服务协议结束；提前断流会作为失败上报。对可能已经被服务端接收的 POST 请求，自动重试应由应用按业务幂等规则决定。已有较大的模型首块延迟时，可先测量分位数，再调整 `first-chunk-timeout`。使用 OpenAI 兼容端点并需要同一套 HTTP 连接管理时，按 [兼容端点示例](openai-compatible.md#dashscope-qwen4-cache) 显式构造。
+
 ## 手动构建与底层 API {#low-level-api}
 
 在非 Boot 应用中，引入 `com.alibaba.cloud.ai:spring-ai-alibaba-dashscope` 后可直接构建适配器。需要自定义 HTTP 请求时，通过 `DashScopeApi` 的构建器配置连接，并使用当前版本的 `DashScopeChatApiSpec` 请求类型。
@@ -187,7 +189,7 @@ var model = DashScopeChatModel.builder()
 String answer = model.call("请介绍 Spring AI Alibaba");
 ```
 
-需要 programmatic HTTP 连接池时，可把 `DashScopeHttpTransport` 生成的 RestClient 和 WebClient Builder 传给 `DashScopeApi`，并在应用退出时关闭连接池。[DashScopeApi 源码](https://github.com/spring-ai-alibaba/spring-ai-extensions/blob/v2.1.0.1/models/spring-ai-alibaba-dashscope/src/main/java/com/alibaba/cloud/ai/dashscope/api/DashScopeApi.java)
+需要在代码中配置 HTTP 连接池时，可把 `DashScopeHttpTransport` 生成的 RestClient 和 WebClient Builder 传给 `DashScopeApi`，并在应用退出时关闭连接池。[DashScopeApi 源码](https://github.com/spring-ai-alibaba/spring-ai-extensions/blob/v2.1.0.1/models/spring-ai-alibaba-dashscope/src/main/java/com/alibaba/cloud/ai/dashscope/api/DashScopeApi.java)
 
 ### API Key 管理 {#api-key-management}
 

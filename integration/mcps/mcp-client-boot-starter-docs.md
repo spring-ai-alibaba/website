@@ -852,3 +852,9 @@ spring:
 省略 `protocol` 的连接继续使用原有 Streamable HTTP。配置 `type: ASYNC` 使用异步客户端。两种客户端均支持 `listTools` 和 `callTool`。使用 SDK 时，Modern 类型位于 `io.modelcontextprotocol.modern.client`。启用 Modern 服务端时设置 `spring.ai.mcp.server.protocol=MODERN`，在同一部署中保留相应旧协议的服务入口。
 
 [Nacos 网关](nacos/nacos-gateway-mcp.md) · [Spring AI Modern MCP 客户端](https://docs.spring.io/spring-ai/reference/api/mcp/mcp-client-boot-starter-docs.html)
+
+### Modern 连接的身份与列表
+
+在连接内设置 `client-scope`。`PER_REQUEST` 是默认值，按请求解析当前用户的工具。仅使用同一个服务身份时可选择 `SHARED`。需要按用户复用客户端时，使用 `CUSTOM` 及对应的同步或异步作用域 Bean。按请求把 `ToolCallbackProvider` 交给 ChatClient 调用，例如通过 `.defaultToolCallbacks(provider)` 注册，由它在每次请求时解析回调。多租户应用应避免在启动时获取一次 `getToolCallbacks()` 并对所有用户复用。
+
+若希望接收工具列表变更，可在 Modern 连接设置 `listen: true`。迁移时以两个用户分别请求工具列表并执行只读调用，检查工具可见范围和调用身份。 [Spring AI 2.1 Modern 客户端参考](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-docs/src/main/antora/modules/ROOT/pages/api/mcp/mcp-client-boot-starter-docs.adoc)

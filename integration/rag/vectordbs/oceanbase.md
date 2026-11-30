@@ -189,3 +189,7 @@ public VectorStore vectorStore(DataSource dataSource, EmbeddingModel embeddingMo
         .build();
 }
 ```
+
+## 导入已有向量 {#precomputed-embeddings}
+
+Extensions 2.1.0.0 起 的 OceanBase 适配器支持 `upsert(List<EmbeddedDocument>)` 和 `similaritySearch(float[], SearchRequest)`。当向量由外部服务生成时，先核对索引的维度，并对需要增量更新的文档复用业务 ID。 [预计算向量示例](precomputed-embeddings.md)

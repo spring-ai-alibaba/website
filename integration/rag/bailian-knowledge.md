@@ -90,7 +90,7 @@ var documents = ragApi.retrieve(indexId, question, 5, filters);
 
 1. 准备 JDK 17+、Maven、北京地域的百炼文档知识库，以及同一业务空间下可调用模型和检索的 API Key。等待文件导入完成。
 2. 从库中选一个已有答案的问题、命中切片里的原文短语，以及一个会命中其他主题的初始检索词。下例可以用两份文档准备，一份写入「标准版设备享受 12 个月保修」，另一份写入电子发票抬头和税号的办理说明。
-3. 在 Spring AI Alibaba 仓库根目录配置环境变量并启动。可选的 `BAILIAN_RAG_MODEL` 默认为 `qwen-plus`，也可指定同空间内支持工具调用的模型。
+3. 从 Spring AI Alibaba 的 `v2.1.0.1` 标签获取项目，在仓库根目录配置环境变量并启动。可选的 `BAILIAN_RAG_MODEL` 默认为 `qwen-plus`，也可指定同空间内支持工具调用的模型。
 
 ```bash
 export DASHSCOPE_API_KEY='<百炼 API Key>'
@@ -114,7 +114,7 @@ mvn -B -f examples/bailian-rag/pom.xml compile exec:java
 
 示例保留每次检索的首条结果，用短语匹配让证据判断可重复。若初始检索词已命中目标片段，换成同库内另一主题的查询，再运行以触发重查。若回答引用了本轮证据中不存在的标识，示例会以错误退出。可用 `mvn -B -f examples/bailian-rag/pom.xml test` 运行无需凭据的本地测试。
 
-[示例源码](https://github.com/alibaba/spring-ai-alibaba/tree/main/examples/bailian-rag) · [Graph 混合 RAG](/docs/frameworks/graph-core/examples/rag-workflow) · [Agentic RAG](/docs/frameworks/agent-framework/advanced/rag#agentic-rag)
+[示例源码](https://github.com/alibaba/spring-ai-alibaba/tree/v2.1.0.1/examples/bailian-rag) · [Graph 混合 RAG](/docs/frameworks/graph-core/examples/rag-workflow) · [Agentic RAG](/docs/frameworks/agent-framework/advanced/rag#agentic-rag)
 
 ## 导入文档
 

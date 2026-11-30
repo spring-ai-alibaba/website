@@ -9,6 +9,8 @@ ETL（Extract、Transform、Load）把原始数据读取为 `Document`，切分�
 3. **写入和更新**。索引与查询使用兼容的嵌入模型和维度。采用稳定的文档和切片标识维护更新关系。文件更新或删除时，清理已失效的切片。如果更换模型或切片策略，验证新索引再切换查询。
 4. **验证可检索性**。用已知命中、无结果和无权限的查询检查索引，再接入 [Advisor 或 Graph 和 Agent](retrieval-augmented-generation.md)。
 
+已有入库任务从 2.0.x 升级时，可先用一份大文件验证 Tika 提取上限，再用已知页码的 PDF 验证切片来源。启用分块重叠会改变切片内容。若要对存量数据启用，需重新切分、嵌入并清理旧片段。嵌入由其他任务统一生成时，可直接[写入已有向量](vectordbs/precomputed-embeddings.md)。
+
 ## API 概述
 
 ETL pipeline 创建、转换和存储 `Document` 实例。

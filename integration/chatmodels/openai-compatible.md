@@ -65,7 +65,7 @@ var cachedOptions = DashScopeCompatibleChatModel.withAutomaticPromptCache(
 var model = DashScopeCompatibleChatModel.builder(cachedOptions, transport).build();
 ```
 
-这个示例使用 `com.alibaba.cloud.ai:spring-ai-alibaba-dashscope`。可选择 `FIVE_MINUTES`。该方法通过 `extraBody` 设置请求顶层的 `prompt_cache_options`。没有使用 Extensions 连接池的应用，也可按接口约定传入同一个 JSON 对象。流式核对命中时，保留请求的用量选项，并读取包含用量的末尾事件。原生 HTTP 和 SDK 的策略见 [DashScope 提示词缓存](dashScope.md#prompt-caching)。[百炼 Qwen4 缓存协议](https://docs.bailian.console.aliyun.com/zh/model-studio/explicit-cache-qwen4)
+这个示例使用 `com.alibaba.cloud.ai:spring-ai-alibaba-dashscope` 和 `org.springframework.ai:spring-ai-openai`。可选择 `FIVE_MINUTES`。该方法通过 `extraBody` 设置请求顶层的 `prompt_cache_options`。没有使用 Extensions 连接池的应用，也可按接口约定传入同一个 JSON 对象。流式核对命中时，保留请求的用量选项，并读取包含用量的末尾事件。原生 HTTP 和 SDK 的策略见 [DashScope 提示词缓存](dashScope.md#prompt-caching)。[百炼 Qwen4 缓存协议](https://docs.bailian.console.aliyun.com/zh/model-studio/explicit-cache-qwen4)
 
 ## 扩展字段与故障排查
 

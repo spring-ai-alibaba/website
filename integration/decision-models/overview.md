@@ -61,3 +61,7 @@ int urgency = response.hasAnswer("urgency") && !response.isRefused("urgency")
 - 拒绝发生在单个问题上。读取强类型结果前检查 `hasAnswer(name)` 和 `isRefused(name)`。用业务样本为各模型和问题分别校准阈值。
 
 在框架内，可把 `DecisionModel` 传给 [RAG 文档后处理器](../rag/decision-post-processors.md) 或 [工具发现 Advisor](../toolcalls/tool-search.md)。输入可用单段文本、按角色组织的消息，或文档等任务上下文。更多输入形式和选项见 [Spring AI Decision Model 参考](https://docs.spring.io/spring-ai/reference/api/decision.html)。
+
+## 在 Graph 中替换提示词分类
+
+已有分类节点依赖模型输出标签时，可以通过 `QuestionClassifierNode.builder().decisionModel(decisionModel)` 使用有限选项判定。 在 Maven 项目中显式引入 `com.alibaba.cloud.ai:spring-ai-alibaba-starter-builtin-nodes:2.1.0.1`。为业务类别保留稳定的路由 ID，并为无法归类的输入配置接收分支。先用旧流程里的典型输入和边界样本验证路由，再将节点切换到 Decision Model。 [Graph 条件边与路由](/docs/frameworks/graph-core/core/core-library)

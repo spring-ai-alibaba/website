@@ -6,6 +6,7 @@ import type { SidebarsConfig } from '@docusaurus/plugin-content-docs'
 
 const sidebars: SidebarsConfig = {
   integrationSidebar: [
+    'overview',
     'chatclient',
     {
       type: 'category',

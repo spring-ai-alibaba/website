@@ -127,8 +127,6 @@ Spring AI 为 Ollama chat 集成提供 Spring Boot auto-configuration。
 | spring.ai.ollama.chat.mirostat-eta | 影响算法对生成文本反馈的响应速度。较低的学习率将导致较慢的调整，而较高的学习率将使算法更具响应性。 | 0.1 |
 | spring.ai.ollama.chat.penalize-newline | - | true |
 | spring.ai.ollama.chat.stop | 设置要使用的停止序列。遇到此模式时，LLM 将停止生成文本并返回。可以通过在 modelfile 中指定多个单独的 stop 参数来设置多个停止模式。 | - |
-| spring.ai.ollama.chat.tool-names | 按名称标识的工具列表，用于在单个 prompt 请求中启用 function calling。具有这些名称的工具必须存在于 ToolCallback 注册表中。 | - |
-| spring.ai.ollama.chat.tool-callbacks | 要注册到 ChatModel 的 Tool Callbacks。 | - |
 
 > **提示：** 所有前缀为 `spring.ai.ollama.chat` 的属性都可以通过在 `Prompt` 调用中添加请求特定的 `chat-options` 在运行时覆盖。
 

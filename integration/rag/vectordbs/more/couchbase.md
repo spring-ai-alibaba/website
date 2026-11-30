@@ -33,7 +33,7 @@ Spring AI 为 Couchbase Vector Store 提供 Spring Boot auto-configuration。
 
 ```groovy
 dependencies {
-    implementation 'org.springframework.ai:spring-ai-couchbase-store-spring-boot-starter'
+    implementation 'org.springframework.ai:spring-ai-starter-vector-store-couchbase'
 }
 ```
 
@@ -256,3 +256,6 @@ public EmbeddingModel embeddingModel() {
 
 > **注意：** 必须激活以下 Couchbase 服务：Data、Query、Index、Search。虽然 Data 和 Search 可能足够，但 Query 和 Index 对于支持完整的元数据过滤机制是必需的。
 
+## 导入已有向量 {#precomputed-embeddings}
+
+Spring AI 2.1 的 Couchbase 适配器支持 `upsert(List<EmbeddedDocument>)` 和 `similaritySearch(float[], SearchRequest)`。当向量由外部服务生成时，先核对索引的维度，并对需要增量更新的文档复用业务 ID。 [预计算向量示例](../precomputed-embeddings.md)

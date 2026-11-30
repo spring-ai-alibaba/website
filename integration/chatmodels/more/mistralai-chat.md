@@ -128,8 +128,6 @@ dependencies {
 | spring.ai.mistralai.chat.responseFormat | 指定模型必须输出的格式的对象。设置为 `{ "type": "json_object" }` 启用 JSON mode，这保证了模型生成的消息是有效的 JSON。 | - |
 | spring.ai.mistralai.chat.tools | 模型可以调用的工具列表。目前，仅支持 functions 作为工具。使用此选项提供模型可能为其生成 JSON 输入的 functions 列表。 | - |
 | spring.ai.mistralai.chat.toolChoice | 控制模型调用哪个（如果有）function。`none` 意味着模型不会调用 function，而是生成消息。`auto` 意味着模型可以在生成消息或调用 function 之间进行选择。通过 `{"type: "function", "function": {"name": "my_function"}}` 指定特定 function 会强制模型调用该 function。当没有 functions 时，`none` 是默认值。如果存在 functions，`auto` 是默认值。 | - |
-| spring.ai.mistralai.chat.tool-names | 按名称标识的工具列表，用于在单个 prompt 请求中启用 function calling。具有这些名称的工具必须存在于 ToolCallback 注册表中。 | - |
-| spring.ai.mistralai.chat.tool-callbacks | 要注册到 ChatModel 的 Tool Callbacks。 | - |
 
 > **注意：** 您可以为 `ChatModel` 和 `EmbeddingModel` 实现覆盖通用的 `spring.ai.mistralai.base-url` 和 `spring.ai.mistralai.api-key`。
 > 如果设置了 `spring.ai.mistralai.chat.base-url` 和 `spring.ai.mistralai.chat.api-key` 属性，则优先于通用属性。
@@ -158,6 +156,10 @@ ChatResponse response = chatModel.call(
 ```
 
 > **提示：** 除了模型特定的 [MistralAiChatOptions](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-mistral-ai/src/main/java/org/springframework/ai/mistralai/MistralAiChatOptions.java) 之外，您还可以使用可移植的 [ChatOptions](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/ChatOptions.java) 实例，该实例使用 [ChatOptions#builder()](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/DefaultChatOptionsBuilder.java) 创建。
+
+## 2.1 消息与工具迁移
+
+从 `AssistantMessage.getParts()` 读取文本、推理和工具调用。需要保持工具循环的上下文时，把完整消息和工具结果按顺序回传。函数通过 `ChatClient.tools(...)` 注册给本次请求。升级时按实际部署重新确认模型 ID，并检查自定义指标或界面是否仍从旧推理元数据取值。 [Spring AI 2.1 升级说明](https://docs.spring.io/spring-ai/reference/upgrade-notes.html#upgrading-to-2-1-0)
 
 ## Function Calling
 

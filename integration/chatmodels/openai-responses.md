@@ -34,6 +34,12 @@ ChatResponse response = chatClientBuilder.build().prompt()
 
 需要流式文本时使用 `stream().content()`，需要完整消息和用量时读取 `stream().chatResponse()` 并保存聚合结果。
 
+### 从 Chat Completions 切换
+
+1. 确认端点提供 Responses API，记录模型和需要的工具。
+2. 设置 `spring.ai.openai.chat.api=responses`，将请求级选项改为 `OpenAiResponsesChatOptions`，输出上限改为 `max-output-tokens`。
+3. 先验证只包含文本的一次调用，再验证一个完整的工具循环和下一轮历史回放。服务托管工具需要在 Responses 设置中单独开启。
+
 ## 应用工具与托管工具 {#hosted-tools}
 
 通过 `ChatClient.tools(...)` 注册 Java 函数，再由工具 Advisor 或 Agent 执行。网页搜索、文件查询和图像生成由 OpenAI 服务执行。以下示例启用网页搜索。

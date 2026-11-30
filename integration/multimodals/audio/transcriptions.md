@@ -8,39 +8,11 @@ Spring AI 通过 `TranscriptionModel` 接口为 Speech-to-Text 转录提供统�
 <!-- - [Azure OpenAI Whisper API](transcriptions/azure-openai-transcriptions.md) -->
 - [DashScope Transcription API](transcriptions/dashscope-transcriptions.md)
 
+- [Google GenAI Transcription API](../google-genai.md)
+
 ## Common Interface
 
-所有转录提供者实现以下共享接口：
-
-### TranscriptionModel
-
-`TranscriptionModel` 接口提供将音频转换为文本的方法：
-
-```java
-public interface TranscriptionModel extends Model<AudioTranscriptionPrompt, AudioTranscriptionResponse> {
-
-    /**
-     * Transcribes the audio from the given prompt.
-     */
-    AudioTranscriptionResponse call(AudioTranscriptionPrompt transcriptionPrompt);
-
-    /**
-     * A convenience method for transcribing an audio resource.
-     */
-    default String transcribe(Resource resource) {
-        AudioTranscriptionPrompt prompt = new AudioTranscriptionPrompt(resource);
-        return this.call(prompt).getResult().getOutput();
-    }
-
-    /**
-     * A convenience method for transcribing an audio resource with options.
-     */
-    default String transcribe(Resource resource, AudioTranscriptionOptions options) {
-        AudioTranscriptionPrompt prompt = new AudioTranscriptionPrompt(resource, options);
-        return this.call(prompt).getResult().getOutput();
-    }
-}
-```
+通过 `TranscriptionModel` 进行同步转录。Spring AI 2.1 的接口也继承 `StreamingTranscriptionModel`。需要流式结果时，先核对提供方和具体模型的实现能力，再使用 `stream(AudioTranscriptionPrompt)`。
 
 ### AudioTranscriptionPrompt
 

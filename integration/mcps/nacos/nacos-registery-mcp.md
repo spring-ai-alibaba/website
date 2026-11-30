@@ -453,3 +453,7 @@ public class OpenMeteoService {
 4bd0fcb7-6e2e-4617-98a7-21b90f0bc69e-1.0.0-mcp-tools.json 文件如下
 
 ![nacos-registry-7](/img/blog/extensions/mcp/nacos-registry-7.png)
+
+## 升级验收
+
+先用注册前已有的客户端调用旧服务，再用 [Modern 客户端](../mcp-client-boot-starter-docs.md#modern-mcp-2026-07-28) 验证新服务。遇到列表为空时，在 Nacos 核对实际命名空间 ID、服务名、版本和实例状态。遇到路径错误时核对注册地址与服务端 `mcp-endpoint`。

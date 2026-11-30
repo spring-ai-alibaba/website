@@ -14,6 +14,10 @@ description: 选择 Extensions 2.1.0.1 的百炼多模态模型和 API。
 | 语音识别 | `DashScopeAudioTranscriptionModel` | `qwen-audio-3.1-asr-flash`、`qwen-audio-3.1-asr-flash-filetrans` |
 | 语音合成 | `DashScopeAudioSpeechModel` | `qwen-audio-3.1-tts-plus`、`qwen-audio-3.1-tts-flash`、`cosyvoice-v3.5-flash` |
 
+### 先做一次端到端验证
+
+用已开通且能访问输入文件的同一业务空间进行测试。对于图像和语音，核对返回的 MIME 类型和数据格式。对于视频和长音频任务，等待生成或转录完成，再下载媒体或读取结果。临时 URL 应在过期前读取并保存到应用的制品存储。流式媒体可用完整文件的时长和格式验证是否消费了所有片段。 [统一多模态接口](multimodality.md)
+
 ## 图像与视频
 
 Qwen Image 3.0 Pro 和 Qwen Image 3.0 同步返回 Base64 时可通过 `getB64Json()` 取图像。生成时省略参考图，编辑时可以通过 `baseImageUrl` 或 `images` 提供目标模型支持的参考图。

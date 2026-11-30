@@ -99,8 +99,6 @@ dependencies {
 | spring.ai.google.genai.chat.thinking-budget | 思考过程的思考预算。 | - |
 | spring.ai.google.genai.chat.thinking-level | 支持时按级别控制推理。 | 模型默认值 |
 | spring.ai.google.genai.chat.include-thoughts | 读取思考内容并保留工具调用需要的思考签名。 | false |
-| spring.ai.google.genai.chat.tool-names | 按名称标识的工具列表，用于在单个 prompt 请求中启用 function calling。具有这些名称的工具必须存在于 ToolCallback 注册表中。 | - |
-| spring.ai.google.genai.chat.tool-callbacks | 要注册到 ChatModel 的 Tool Callbacks。 | - |
 | spring.ai.google.genai.chat.safety-settings | 用于控制安全过滤器的安全设置列表，如 [Google GenAI Safety Settings](https://ai.google.dev/gemini-api/docs/safety-settings) 所定义。每个安全设置可以有一个 method、threshold 和 category。 | - |
 
 > **提示：** 所有前缀为 `spring.ai.google.genai.chat` 的属性都可以通过在 `Prompt` 调用中添加请求特定的 `chat-options` 在运行时覆盖。
@@ -148,21 +146,21 @@ String response = ChatClient.create(this.chatModel)
         .content();
 ```
 
-您也可以使用 java.util.function beans 作为工具：
+已有 Java 函数时，用 `FunctionToolCallback` 显式指定函数和输入类型。
 
 ```java
-@Bean
-@Description("Get the weather in location. Return temperature in 36°F or 36°C format.")
-public Function<Request, Response> weatherFunction() {
-    return new MockWeatherService();
-}
+import org.springframework.ai.tool.function.FunctionToolCallback;
 
-String response = ChatClient.create(this.chatModel)
-        .prompt("What's the weather like in Boston?")
-        .toolNames("weatherFunction")
-        .inputType(Request.class)
-        .call()
-        .content();
+var weather = FunctionToolCallback.builder("weather", weatherFunction)
+    .description("Get the weather in a city")
+    .inputType(WeatherRequest.class)
+    .build();
+
+String answer = ChatClient.create(chatModel)
+    .prompt("What's the weather like in Boston?")
+    .tools(weather)
+    .call()
+    .content();
 ```
 
 在 [Tools](../../toolcalls/tool-calls) 文档中查找更多信息。
@@ -181,6 +179,8 @@ spring.ai.google.genai.chat.tool-choice.allowed-function-names[0]=get_weather
 ## 推理与工具回放 {#thinking}
 
 Gemini 3 系列使用 `thinking-level`，Gemini 2.5 系列使用 `thinking-budget`。按模型选择其中一项，每次请求只传一种。支持的模型可以用 `spring.ai.google.genai.chat.include-thoughts=true` 保留思考内容和工具调用需要的签名。把工具调用前的完整 `AssistantMessage` 放回后续请求，保留消息片段的顺序。
+
+原来按 `isThought` 从多个 Generation 查找思考内容的代码，应改成从每个候选回复的 `AssistantMessage.getReasoning()` 读取。Gemini 的思考签名保存在其对应的 Message Part 中。回放旧历史时先验证同一端点的下一轮工具调用。
 
 ## 上下文缓存 {#context-caching}
 

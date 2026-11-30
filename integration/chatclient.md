@@ -1,19 +1,13 @@
 # Chat Client API
 
-`ChatClient` 提供了一个用于与 AI Model 通信的流式 API。
-它支持同步和流式两种编程模型。
+在已有的 Spring Boot 应用中，用 `ChatClient` 发起模型请求、调用工具或通过 Advisor 加入会话记忆和检索。先用 [模型选型](chatmodels/comparison.md) 选择 starter，再按 [版本与依赖](/docs/versions) 导入 BOM。需要流程编排、任务暂停与恢复时，可以把同一个 `ChatModel` 提供给 [ReactAgent](/docs/frameworks/agent-framework/tutorials/agents)。
 
-> **NOTE:**
-> 请参阅本文档底部的 [实现说明](#implementation-notes)，了解 `ChatClient` 中命令式和响应式编程模型结合使用的相关信息。
-
-流式 API 提供了用于构建传递给 AI model 作为输入的 [Prompt](https://docs.spring.io/spring-ai/reference/api/chat.html#_prompt) 的各个组成部分的方法。
-`Prompt` 包含用于指导 AI model 输出和行为的指令文本。从 API 的角度来看，prompts 由消息集合组成。
-
-AI model 处理两种主要类型的消息：用户消息（来自用户的直接输入）和系统消息（由系统生成以指导对话）。
-
-这些消息通常包含占位符，这些占位符在运行时根据用户输入进行替换，以自定义 AI model 对用户输入的响应。
-
-还可以指定 Prompt 选项，例如要使用的 AI Model 名称和控制生成输出随机性或创造性的 temperature 设置。
+| 需要的结果 | 入口 |
+| --- | --- |
+| 文本或流式文本 | `call().content()` 或 `stream().content()` |
+| 消息、结束原因和用量 | `call().chatResponse()` 或 `stream().chatResponse()` |
+| Java 对象 | `call().entity(...)`，按需启用 Schema 校验 |
+| RAG 证据与 Advisor 上下文 | `call().chatClientResponse()`，从上下文读取对应 Advisor 写入的数据 |
 
 ## 创建 ChatClient
 
@@ -62,9 +56,7 @@ class MyController {
 但是，您可能需要在应用程序中使用多个 chat model。
 以下是处理此场景的方法：
 
-在所有情况下，您需要通过设置属性 `spring.ai.chat.client.enabled=false` 来禁用 `ChatClient.Builder` 自动配置。
-
-这允许您手动创建多个 `ChatClient` 实例。
+如需完全由应用构建客户端，可以设置 `spring.ai.chat.client.enabled=false`。容器中有多个模型时，分别注入具体类型或使用 `@Qualifier`。
 
 #### 使用单一 Model 类型的多个 ChatClient
 
@@ -78,7 +70,7 @@ ChatClient chatClient = ChatClient.create(myChatModel);
 // Or use the builder for more control
 ChatClient.Builder builder = ChatClient.builder(myChatModel);
 ChatClient customChatClient = builder
-    .defaultSystemPrompt("You are a helpful assistant.")
+    .defaultSystem("You are a helpful assistant.")
     .build();
 ```
 
@@ -87,7 +79,7 @@ ChatClient customChatClient = builder
 在使用多个 AI model 时，您可以为每个 model 定义单独的 `ChatClient` bean：
 
 ```java
-import org.springframework.ai.chat.ChatClient;
+import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -257,26 +249,28 @@ Flux<String> output = chatClient.prompt()
 
 您还可以使用 `Flux<ChatResponse> chatResponse()` 方法流式传输 `ChatResponse`。
 
-将来，我们将提供一个便捷方法，让您使用响应式 `stream()` 方法返回 Java 实体。
-同时，您应该使用 [Structured Output Converter](https://docs.spring.io/spring-ai/reference/api/chat.html#StructuredOutputConverter) 显式转换聚合响应，如下所示。
-这也演示了流式 API 中参数的使用，将在文档的后续部分中更详细地讨论。
+流式接口可按片段传送文本。在收到完整的 JSON 后再转换。阻塞聚合适用于命令行和同步程序，在 WebFlux 中应使用 Reactor 的 `map` 等操作处理聚合结果。
 
 ```java
-var converter = new BeanOutputConverter<>(new ParameterizedTypeReference<List<ActorsFilms>>() {});
+import org.springframework.ai.converter.BeanOutputConverter;
 
-Flux<String> flux = this.chatClient.prompt()
-    .user(u -> u.text("""
-                        Generate the filmography for a random actor.
-                        {format}
-                      """)
-            .param("format", this.converter.getFormat()))
+record CityInfo(String name, String country) {}
+
+var converter = new BeanOutputConverter<>(CityInfo.class);
+var result = chatClient.prompt()
+    .user(u -> u.text("给出巴黎所在的国家。{format}")
+        .param("format", converter.getFormat()))
     .stream()
-    .content();
-
-String content = this.flux.collectList().block().stream().collect(Collectors.joining());
-
-List<ActorsFilms> actorFilms = this.converter.convert(this.content);
+    .content()
+    .collectList()
+    .map(chunks -> converter.convert(String.join("", chunks)));
 ```
+
+同步调用可在支持 JSON Schema 的模型上使用 `entity(CityInfo.class, spec -> spec.useProviderStructuredOutput().validateSchema())`。提供方、输出策略和失败处理参见 [结构化输出](/docs/frameworks/agent-framework/tutorials/structured-output)。
+
+### 读取有序消息片段 {#message-parts}
+
+`AssistantMessage.getParts()` 可用于处理有序的文本、媒体、推理和工具片段。`getText()` 适合界面上的文字展示。继续对话时保留完整的消息及其顺序，推理签名和其他提供方负载也会随片段回放。流式的部分工具参数只用于展示，收到完整工具调用后再执行。 [多模态消息](multimodals/multimodality.md) · [工具执行](toolcalls/tool-calls.md)
 
 ## Prompt 模板
 
@@ -681,6 +675,8 @@ SimpleLoggerAdvisor customLogger = new SimpleLoggerAdvisor(
 > **TIP:** 在生产环境中记录敏感信息时要小心。
 
 ## Session Memory
+
+每次请求前由应用根据已认证身份解析会话 ID。升级已有应用时，先选一条包含工具调用的旧会话导入，再用同一会话 ID 发送后续问题，确认能够读取此前的消息。需要保存 Graph 执行位置、暂停或分叉时，使用 [Graph 检查点](/docs/frameworks/graph-core/core/persistence)。
 
 Spring AI 2.1 将 `ChatMemory` 标记为废弃。新项目可以引入 `org.springframework.ai:spring-ai-session-advisor`，通过 `SessionMemoryAdvisor` 读取并保存会话历史，按需添加负责轮次边界和压缩的 `SessionTurnAdvisor`。每次请求传入唯一且稳定的会话 ID。已有应用应按迁移指南将历史映射到 Session 事件仓库。
 

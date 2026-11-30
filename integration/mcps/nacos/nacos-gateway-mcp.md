@@ -145,3 +145,5 @@ Extensions 2.1.0.1 的网关可同时代理 Modern、Streamable HTTP 和 SSE。�
 消费端可使用同步或异步方式调用 `listTools` 和 `callTool`。在逐服务迁移时，用匹配的协议遍历工具与执行只读调用，核对服务端点、请求头、认证和超时。
 
 [注册 Modern MCP](nacos-registery-mcp.md#注册-modern-mcp-服务) · [配置 Spring AI Modern MCP 客户端](../mcp-client-boot-starter-docs.md#modern-mcp-2026-07-28) · [Extensions 发布说明](https://github.com/spring-ai-alibaba/spring-ai-extensions/releases/tag/v2.1.0.1)
+
+将 Modern 加入已有网关时，可先增加单独的测试路由，核对该路由发现的协议和工具列表，再发起一次只读调用。旧 SSE 和 Streamable HTTP 路由分别用现有客户端回归。调用带用户凭据的后端时，用不同权限的用户分别验收工具发现和执行。 [Modern 客户端作用域](../mcp-client-boot-starter-docs.md#modern-连接的身份与列表)

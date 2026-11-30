@@ -286,3 +286,15 @@ public interface DocumentReader extends Supplier<List<Document>> {
 ---
 
 **注意**：本文档基于当前可用的实现。随着项目的发展，可能会有新的 Reader 实现添加或现有实现的更新。建议定期查看项目文档以获取最新信息。
+
+## 导入 YouTube 字幕
+
+加入 Extensions BOM 管理的 `com.alibaba.cloud.ai:spring-ai-alibaba-starter-document-reader-youtube`。对有可用字幕的公开视频，`YoutubeDocumentReader` 读取播放器返回的首个字幕轨并包装成 `Document`。在写入向量索引前检查返回文本是否确实是字幕。2.1.0.1 修复了播放器响应中字幕字段位于视频详情之前时的识别问题。
+
+```java
+import com.alibaba.cloud.ai.reader.youtube.YoutubeDocumentReader;
+
+var documents = new YoutubeDocumentReader(videoUrl).get();
+```
+
+[Extensions 发布说明](https://github.com/spring-ai-alibaba/spring-ai-extensions/releases/tag/v2.1.0.1)

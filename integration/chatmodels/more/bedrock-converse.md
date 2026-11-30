@@ -235,16 +235,17 @@ ChatResponse response = chatModel.call(
 缓存不断增长的对话历史，用于多轮聊天机器人和助手：
 
 ```java
+import org.springframework.ai.session.advisor.SessionAdvisors;
+
 // Cache conversation history with ChatClient and memory
 ChatClient chatClient = ChatClient.builder(chatModel)
     .defaultSystem("You are a personalized career counselor...")
-    .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory)
-        .conversationId(conversationId)
-        .build())
+    .defaultAdvisors(SessionAdvisors.builder(sessionService).build())
     .build();
 
 String response = chatClient.prompt()
     .user("What career advice would you give me?")
+    .advisors(SessionAdvisors.session(sessionId))
     .options(BedrockChatOptions.builder()
         .model("us.anthropic.claude-3-7-sonnet-20250219-v1:0")
         .cacheOptions(BedrockCacheOptions.builder()
@@ -684,6 +685,10 @@ AWS Bedrock 的 prompt caching 定价（近似值，因模型而异）：
 // Savings: (10,250 - 3,550) / 10,250 = 65% cost reduction
 ```
 
+## 2.1 迁移要点
+
+一次模型响应归入一个 `Generation`，其中的文本、推理和工具调用按原顺序保存在 `AssistantMessage.getParts()`。使用 `requestParameters` 时，Java 类型为 `Map<String, Object>`，扩展参数可保留结构。统计成本时，`Usage.getPromptTokens()` 已包含缓存读取和写入的输入 Token。原有手工加总应移除，分别使用缓存用量字段展示明细。 [Spring AI 2.1 升级说明](https://docs.spring.io/spring-ai/reference/upgrade-notes.html#upgrading-to-2-1-0)
+
 ## Tool Calling
 
 Bedrock Converse API 支持 tool calling 功能，允许模型在对话过程中使用工具。
@@ -706,21 +711,21 @@ String response = ChatClient.create(this.chatModel)
         .content();
 ```
 
-您也可以使用 java.util.function beans 作为工具：
+已有 Java 函数时，用 `FunctionToolCallback` 显式指定函数和输入类型。
 
 ```java
-@Bean
-@Description("Get the weather in location. Return temperature in 36°F or 36°C format.")
-public Function<Request, Response> weatherFunction() {
-    return new MockWeatherService();
-}
+import org.springframework.ai.tool.function.FunctionToolCallback;
 
-String response = ChatClient.create(this.chatModel)
-        .prompt("What's the weather like in Boston?")
-        .toolNames("weatherFunction")
-        .inputType(Request.class)
-        .call()
-        .content();
+var weather = FunctionToolCallback.builder("weather", weatherFunction)
+    .description("Get the weather in a city")
+    .inputType(WeatherRequest.class)
+    .build();
+
+String answer = ChatClient.create(chatModel)
+    .prompt("What's the weather like in Boston?")
+    .tools(weather)
+    .call()
+    .content();
 ```
 
 在 [Tools](../../toolcalls/tool-calls) 文档中查找更多信息。

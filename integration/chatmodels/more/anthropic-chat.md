@@ -119,3 +119,5 @@ String summary = chatClient.prompt()
 ## 迁移已有应用
 
 原 starter 和 `AnthropicChatModel` 仍可使用。手动创建时，可提供 Anthropic SDK 客户端，或使用 `AnthropicChatModel.builder().options(options).build()`。使用旧 `AnthropicApi` 类型的代码应改为模型选项或 SDK 类型。迁移时检查 SDK 重试和超时配置、默认输出上限，以及模型接受的采样参数。[Spring AI Anthropic Java SDK 迁移指南](https://docs.spring.io/spring-ai/reference/api/chat/anthropic-migration.html)
+
+已有成本统计如果手工把缓存读写加到 `Usage.getPromptTokens()` 上，升级到 2.1 后删除这次加总。该值已包含缓存输入 Token，独立的缓存读写字段可继续用于明细。 [Spring AI 2.1 升级说明](https://docs.spring.io/spring-ai/reference/upgrade-notes.html#upgrading-to-2-1-0)
