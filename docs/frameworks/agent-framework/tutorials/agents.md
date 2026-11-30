@@ -1,836 +1,162 @@
 ---
 title: Agents
-description: 学习如何使用ReactAgent将语言模型与工具结合，创建能够推理任务、决定工具使用并迭代解决问题的智能系统
-keywords: [Agents, ReactAgent, ReAct范式, 工具调用, 推理行动, LLM Agent, 智能代理]
+description: 在 Spring AI Alibaba 2.1.0.1 中配置 ReactAgent 的模型、工具、会话、流式事件和结构化结果。
+keywords: [ReactAgent, Agent Framework, 工具权限, 检查点, 流式输出, 结构化输出]
 ---
 
 # Agents
 
-Agents 将大语言模型与工具结合，创建具备任务推理、工具使用决策、工具调用的自动化系统，系统具备持续推理、工具调用的循环迭代能力，直至问题解决。
+本页使用 Spring AI Alibaba `2.1.0.1`。先按[快速开始](/docs/quick-start)创建一个能查库存的 Agent，下面的代码沿用其中的 `chatModel` 和 `stockTool`。
 
-Spring AI Alibaba 提供了基于 `ReactAgent` 的生产级 Agent 实现。
+`ReactAgent` 接收用户输入，调用模型，并执行模型请求的工具。工具结果会交回模型，供它继续调用工具或生成最终答复。业务流程需要固定的分支、并行步骤或执行顺序时，可以把 Agent 作为图中的节点。 [Graph Core 快速开始](/docs/frameworks/graph-core/quick-start)
 
-**一个 LLM Agent 在循环中通过运行工具来实现目标**。Agent 会一直运行直到满足停止条件 —— 即当模型输出最终答案或达到迭代限制时。
+## 配置模型、提示和工具
 
-<!-- ![react-agent-architecture](../imgs/reactagent.png) -->
-
-## ReactAgent 理论基础
-
-### 什么是 ReAct
-
-ReAct（Reasoning + Acting）是一种将推理和行动相结合的 Agent 范式。在这个范式中，Agent 会：
-
-1. **思考（Reasoning）**：分析当前情况，决定下一步该做什么
-2. **行动（Acting）**：执行工具调用或生成最终答案
-3. **观察（Observation）**：接收工具执行的结果
-4. **迭代**：基于观察结果继续思考和行动，直到完成任务
-
-这个循环使 Agent 能够：
-- 将复杂问题分解为多个步骤
-- 动态调整策略基于中间结果
-- 处理需要多次工具调用的任务
-- 在不确定的环境中做出决策
-
-选择接口时，可以先从 Spring AI 的 [ChatModel 与 ChatClient](models.md) 开始。学习模型、消息和工具的直接交互后，需要把工具循环放入 Graph、应用 Hooks 或从 checkpoint 恢复时，再使用 ReactAgent。ReactAgent 自己负责 Graph 工具调度和审批，普通 ChatClient 则通过 `ToolCallingAdvisor` 驱动工具循环。
-
-### ReactAgent 的工作原理
-
-Spring AI Alibaba 中的`ReactAgent` 基于 **Graph 运行时**构建。Graph 由节点（steps）和边（connections）组成，定义了 Agent 如何处理信息。Agent 在这个 Graph 中移动，执行如下节点：
-
-- **Model Node (模型节点)**：调用 LLM 进行推理和决策
-- **Tool Node (工具节点)**：执行工具调用
-- **Hook Nodes (钩子节点)**：在关键位置插入自定义逻辑
-
-ReactAgent 的核心执行流程：
-
-<img src="/img/agent/agents/reactagent.png" alt="reactagent" width="360" />
-
-## 核心组件
-
-### Model（模型）
-
-Model 是 Agent 的推理引擎。将 Spring Boot 配置的 `ChatModel` 传给 `ReactAgent.builder().model(...)`。安装和配置凭证见 [DashScope](/integration/chatmodels/dashScope)、[OpenAI](/integration/chatmodels/openai-chat)、[Claude](/integration/chatmodels/more/anthropic-chat) 和 [模型选型](/integration/chatmodels/comparison)。
-
-#### 基础模型配置
-
-最直接的方式是使用 `ChatModel` 实例：
-
-<Code
-  language="java"
-  title="ReactAgent 基础配置示例" sourceUrl="https://github.com/alibaba/spring-ai-alibaba/tree/v2.1.0.1/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/tutorials/AgentsExample.java"
->
-{`import com.alibaba.cloud.ai.dashscope.api.DashScopeApi;
-import com.alibaba.cloud.ai.dashscope.chat.DashScopeChatModel;
-import com.alibaba.cloud.ai.graph.agent.ReactAgent;
-
-// 创建 DashScope API 实例
-DashScopeApi dashScopeApi = DashScopeApi.builder()
-    .apiKey(System.getenv("AI_DASHSCOPE_API_KEY"))
-    .build();
-
-// 创建 ChatModel
-ChatModel chatModel = DashScopeChatModel.builder()
-    .dashScopeApi(dashScopeApi)
-    .build();
-
-// 创建 Agent
-ReactAgent agent = ReactAgent.builder()
-    .name("my_agent")
-    .model(chatModel)
-    .build();`}
-</Code>
-
-#### 高级模型配置
-
-通过 `ChatOptions` 可以精细控制模型行为：
-
-<Code
-  language="java"
-  title="DashScopeChatModel 高级配置" sourceUrl="https://github.com/alibaba/spring-ai-alibaba/tree/v2.1.0.1/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/tutorials/AgentsExample.java"
->
-{`import com.alibaba.cloud.ai.dashscope.chat.DashScopeChatOptions;
-
-ChatModel chatModel = DashScopeChatModel.builder()
-    .dashScopeApi(dashScopeApi)
-    .defaultOptions(DashScopeChatOptions.builder()
-		.model(DashScopeChatModel.DEFAULT_MODEL_NAME)
-        .temperature(0.7)    // 控制随机性
-        .maxTokens(2000)      // 最大输出长度
-        .topP(0.9)           // 核采样参数
-        .build())
-    .build();`}
-</Code>
-
-**常用参数说明**：
-- `temperature`：控制输出的随机性（0.0-1.0），值越高越有创造性
-- `maxTokens`：限制单次响应的最大 token 数
-- `topP`：核采样，控制输出的多样性
-- 更多参数请参考 ChatModel 适配
-
-### Tools（工具）
-
-工具赋予 Agent 执行操作的能力，支持顺序执行、并行调用、动态选择和错误处理。
-
-#### 定义和使用工具
-
-<Code
-  language="java"
-  title="SearchTool 自定义工具示例" sourceUrl="https://github.com/alibaba/spring-ai-alibaba/blob/e01219fd20ecfff2dd9d1a1facfe58e5349c3e07/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/tutorials/AgentsExample.java"
->
-{`import org.springframework.ai.tool.ToolCallback;
-import org.springframework.ai.tool.function.FunctionToolCallback;
-import org.springframework.ai.tool.annotation.ToolParam;
-import org.springframework.ai.chat.model.ToolContext;
-import java.util.function.BiFunction;
-
-// 定义工具（示例：仅一个搜索工具）
-public class SearchTool implements BiFunction<String, ToolContext, String> {
-    @Override
-    public String apply(String query, ToolContext context) {
-        // 实现搜索逻辑
-        return "搜索结果: " + query;
-    }
-}
-
-// 创建工具回调
-ToolCallback searchTool = FunctionToolCallback.builder("search", new SearchTool())
-    .description("搜索工具")
-    .build();
-
-// 在Agent中使用
-ReactAgent agent = ReactAgent.builder()
-    .name("search_agent")
-    .model(chatModel)
-    .tools(searchTool)
-    .toolCallLimits(3, 10)
-    .build();`}
-</Code>
-
-#### 工具错误处理
-
-<Code
-  language="java"
-  title="ToolErrorInterceptor 工具错误处理" sourceUrl="https://github.com/alibaba/spring-ai-alibaba/tree/v2.1.0.1/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/tutorials/AgentsExample.java"
->
-{`import com.alibaba.cloud.ai.graph.agent.interceptor.ToolInterceptor;
-import com.alibaba.cloud.ai.graph.agent.interceptor.ToolCallRequest;
-import com.alibaba.cloud.ai.graph.agent.interceptor.ToolCallResponse;
-import com.alibaba.cloud.ai.graph.agent.interceptor.ToolCallHandler;
-
-public class ToolErrorInterceptor extends ToolInterceptor {
-    @Override
-    public ToolCallResponse interceptToolCall(ToolCallRequest request, ToolCallHandler handler) {
-        try {
-            return handler.call(request);
-        } catch (Exception e) {
-            return ToolCallResponse.of(request.getToolCallId(), request.getToolName(),
-                "Tool failed: " + e.getMessage());
-        }
-    }
-
-    @Override
-    public String getName() {
-        return "ToolErrorInterceptor";
-    }
-}
-
-ReactAgent agent = ReactAgent.builder()
-    .name("my_agent")
-    .model(chatModel)
-    .interceptors(new ToolErrorInterceptor())
-    .build();`}
-</Code>
-
-**ReAct 循环示例**：Agent 自动交替进行推理和工具调用，直到获得最终答案。
-
-```
-用户: 查询杭州天气并推荐活动
-→ [推理] 需要查天气 → [行动] get_weather("杭州") → [观察] 晴，25°C
-→ [推理] 需要推荐活动 → [行动] search("户外活动") → [观察] 西湖游玩...
-→ [推理] 信息充足 → [行动] 生成答案
+```java
+var agent = ReactAgent.builder()
+        .name("inventory_agent")
+        .model(chatModel)
+        .systemPrompt("Use lookup_stock for inventory questions.")
+        .tools(stockTool)
+        .toolCallLimits(3, 10)
+        .build();
 ```
 
-### System Prompt（系统提示）
-
-System Prompt 塑造 Agent 处理任务的方式。
-
-#### 基础用法
-
-通过 `systemPrompt` 参数提供字符串：
-
-<Code
-  language="java"
-  title="系统提示基础配置" sourceUrl="https://github.com/alibaba/spring-ai-alibaba/tree/v2.1.0.1/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/tutorials/AgentsExample.java"
->
-{`ReactAgent agent = ReactAgent.builder()
-    .name("my_agent")
-    .model(chatModel)
-    .systemPrompt("你是一个专业的技术助手。请准确、简洁地回答问题。")
-    .build();`}
-</Code>
-
-#### 使用 instruction
-
-对于更详细的指令，使用 `instruction` 参数：
-
-<Code
-  language="java"
-  title="使用 instruction 提供详细指令" sourceUrl="https://github.com/alibaba/spring-ai-alibaba/tree/v2.1.0.1/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/tutorials/AgentsExample.java"
->
-{`String instruction = """
-    你是一个经验丰富的软件架构师。
-
-    在回答问题时，请：
-    1. 首先理解用户的核心需求
-    2. 分析可能的技术方案
-    3. 提供清晰的建议和理由
-    4. 如果需要更多信息，主动询问
-
-    保持专业、友好的语气。
-    """;
-
-ReactAgent agent = ReactAgent.builder()
-    .name("architect_agent")
-    .model(chatModel)
-    .instruction(instruction)
-    .build();`}
-</Code>
-
-#### 动态 System Prompt
-
-使用 `ModelInterceptor` 实现基于上下文的动态提示：
-
-<Code
-  language="java"
-  title="DynamicPromptInterceptor 动态提示拦截器" sourceUrl="https://github.com/alibaba/spring-ai-alibaba/tree/v2.1.0.1/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/tutorials/AgentsExample.java"
->
-{`import com.alibaba.cloud.ai.graph.agent.interceptor.ModelInterceptor;
-import com.alibaba.cloud.ai.graph.agent.interceptor.ModelRequest;
-import com.alibaba.cloud.ai.graph.agent.interceptor.ModelResponse;
-import com.alibaba.cloud.ai.graph.agent.interceptor.ModelCallHandler;
-import org.springframework.ai.chat.messages.SystemMessage;
-
-public class DynamicPromptInterceptor extends ModelInterceptor {
-    @Override
-    public ModelResponse interceptModel(ModelRequest request, ModelCallHandler handler) {
-        // 基于上下文构建动态 system prompt
-        String userRole = (String) request.getContext().getOrDefault("user_role", "default");
-        String dynamicPrompt = switch (userRole) {
-            case "expert" -> "你正在与技术专家对话。\n- 使用专业术语\n- 深入技术细节";
-            case "beginner" -> "你正在与初学者对话。\n- 使用简单语言\n- 解释基础概念";
-            default -> "你是一个专业的助手，保持友好和专业。";
-        };
-
-        SystemMessage enhancedSystemMessage;
-        if (request.getSystemMessage() == null) {
-            enhancedSystemMessage = new SystemMessage(dynamicPrompt);
-        } else {
-            enhancedSystemMessage = new SystemMessage(request.getSystemMessage().getText() + "\n\n" + dynamicPrompt);
-        }
-
-        ModelRequest modified = ModelRequest.builder(request)
-            .systemMessage(enhancedSystemMessage)
-            .build();
-        return handler.call(modified);
-    }
-
-    @Override
-    public String getName() {
-        return "DynamicPromptInterceptor";
-    }
-}
-
-ReactAgent agent = ReactAgent.builder()
-    .name("adaptive_agent")
-    .model(chatModel)
-    .interceptors(new DynamicPromptInterceptor())
-    .build();`}
-</Code>
+| 要配置的内容 | 做法 |
+| --- | --- |
+| 模型和模型参数 | 把构造好的 Spring AI `ChatModel` 传给 `model(...)`。模型名、温度和输出上限在模型客户端中配置。 [模型配置](models.md) |
+| 提示 | 用 `systemPrompt(...)` 写角色和约束。用 `instruction(...)` 写任务指令；需要根据请求调整提示时，参考[模型上下文](../advanced/context-engineering.md)。 |
+| 工具 | 通过 `tools(...)` 注册 `ToolCallback`，提供用途和输入类型。工具描述会发送给模型。 [工具定义](tools.md) |
+| 调用限额 | `toolCallLimits(3, 10)` 将单轮中单个工具的调用上限设为 3，工具调用总量上限设为 10。模型调用次数可以用 `ModelCallLimitHook` 控制。 [Hooks](hooks.md) |
 
 ## 调用 Agent
 
-### 基础调用
-
-使用 `call` 方法获取最终响应：
-
-<Code
-  language="java"
-  title="Agent 基础调用示例" sourceUrl="https://github.com/alibaba/spring-ai-alibaba/tree/v2.1.0.1/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/tutorials/AgentsExample.java"
->
-{`import org.springframework.ai.chat.messages.AssistantMessage;
-
-// 字符串输入
-AssistantMessage response = agent.call("杭州的天气怎么样？");
-System.out.println(response.getText());
-
-// UserMessage 输入
-UserMessage userMessage = new UserMessage("帮我分析这个问题");
-AssistantMessage response = agent.call(userMessage);
-
-// 多个消息
-List<Message> messages = List.of(
-    new UserMessage("我想了解 Java 多线程"),
-    new UserMessage("特别是线程池的使用")
-);
-AssistantMessage response = agent.call(messages);`}
-</Code>
-
-### 获取完整状态
-
-使用 `invoke` 方法获取完整的执行状态：
-
-<Code
-  language="java"
-  title="使用 invoke 获取完整状态" sourceUrl="https://github.com/alibaba/spring-ai-alibaba/tree/v2.1.0.1/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/tutorials/AgentsExample.java"
->
-{`import com.alibaba.cloud.ai.graph.OverAllState;
-import java.util.Optional;
-
-Optional<OverAllState> result = agent.invoke("帮我写一首诗");
-
-if (result.isPresent()) {
-    OverAllState state = result.get();
-
-    // 访问消息历史
-    Optional<Object> messages = state.value("messages");
-    List<Message> messageList = (List<Message>) messages.get();
-
-    // 访问自定义状态
-    Optional<Object> customData = state.value("custom_key");
-
-    System.out.println("完整状态：" + state);
-}`}
-</Code>
-
-### 使用配置
-
-通过 `RunnableConfig` 传递运行时配置：
-
-<Code
-  language="java"
-  title="使用 RunnableConfig 传递配置" sourceUrl="https://github.com/alibaba/spring-ai-alibaba/tree/v2.1.0.1/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/tutorials/AgentsExample.java"
->
-{`import com.alibaba.cloud.ai.graph.RunnableConfig;
-
-String threadId = "thread_123";
-RunnableConfig runnableConfig = RunnableConfig.builder()
-    .threadId(threadId)
-    .addMetadata("key", "value")
-    .build();
-
-AssistantMessage response = agent.call("你的问题", runnableConfig);`}
-</Code>
-
-## 高级特性
-
-### 结构化输出
-
-在某些情况下，你可能希望 Agent 以特定格式返回输出。ReactAgent 提供了两种策略。
-
-#### 使用 outputType
-
-通过 Java 类定义输出结构。Agent 自动生成 JSON Schema，校验最终结果，并可直接返回 Java 对象。
-
-<Code
-  language="java"
-  title="PoemOutput 结构化输出示例" sourceUrl="https://github.com/alibaba/spring-ai-alibaba/blob/main/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/tutorials/AgentsExample.java"
->
-{`public class PoemOutput {
-    private String title;
-    private String content;
-    private String style;
-
-    // Getters and Setters
-    public String getTitle() { return title; }
-    public void setTitle(String title) { this.title = title; }
-
-    public String getContent() { return content; }
-    public void setContent(String content) { this.content = content; }
-
-    public String getStyle() { return style; }
-    public void setStyle(String style) { this.style = style; }
-}
-
-ReactAgent agent = ReactAgent.builder()
-    .name("poem_agent")
-    .model(chatModel)
-    .outputType(PoemOutput.class)
-    .saver(new MemorySaver())
-    .build();
-
-PoemOutput poem = agent.callStructured("写一首关于春天的诗", PoemOutput.class);
-System.out.println(poem.getTitle());`}
-</Code>
-
-#### 使用 outputSchema
-
-用 `outputSchema` 提供自定义 JSON Schema，搭配 `outputType` 校验到 Java 类型的转换。
-
-<Code
-  language="java"
-  title="使用 outputSchema 自定义输出格式" sourceUrl="https://github.com/alibaba/spring-ai-alibaba/blob/main/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/tutorials/AgentsExample.java"
->
-{`import org.springframework.ai.converter.BeanOutputConverter;
-
-// 定义输出类型
-public static class TextAnalysisResult {
-    private String summary;
-    private List<String> keywords;
-    private String sentiment;
-    private Double confidence;
-
-    // Getters and Setters
-    public String getSummary() { return summary; }
-    public void setSummary(String summary) { this.summary = summary; }
-    public List<String> getKeywords() { return keywords; }
-    public void setKeywords(List<String> keywords) { this.keywords = keywords; }
-    public String getSentiment() { return sentiment; }
-    public void setSentiment(String sentiment) { this.sentiment = sentiment; }
-    public Double getConfidence() { return confidence; }
-    public void setConfidence(Double confidence) { this.confidence = confidence; }
-}
-
-// 使用 BeanOutputConverter 生成 outputSchema
-BeanOutputConverter<TextAnalysisResult> outputConverter = new BeanOutputConverter<>(TextAnalysisResult.class);
-String schema = outputConverter.getJsonSchema();
-
-ReactAgent agent = ReactAgent.builder()
-    .name("analysis_agent")
-    .model(chatModel)
-    .outputSchema(schema)
-    .outputType(TextAnalysisResult.class)
-    .saver(new MemorySaver())
-    .build();
-
-TextAnalysisResult analysis = agent.callStructured(
-    "分析这段文本：春天来了，万物复苏。", TextAnalysisResult.class);`}
-</Code>
-
-默认优先使用模型原生 JSON Schema，按模型能力依次回退到工具调用和提示词。参见[结构化输出](./structured-output.md)。
-
-### Memory（记忆）
-
-Agent 通过状态自动维护对话历史。使用 `MemorySaver` 配置持久化存储。
-
-<Code
-  language="java"
-  title="Memory 配置示例" sourceUrl="https://github.com/alibaba/spring-ai-alibaba/tree/v2.1.0.1/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/tutorials/AgentsExample.java"
->
-{`import com.alibaba.cloud.ai.graph.checkpoint.config.SaverConfig;
-import com.alibaba.cloud.ai.graph.checkpoint.constant.SaverEnum;
-import com.alibaba.cloud.ai.graph.checkpoint.savers.MemorySaver;
-
-// 配置内存存储
-ReactAgent agent = ReactAgent.builder()
-    .name("chat_agent")
-    .model(chatModel)
-    .saver(new MemorySaver())
-    .build();
-
-// 使用 thread_id 维护对话上下文
-RunnableConfig config = RunnableConfig.builder()
-    .threadId("user_123")
-    .build();
-
-agent.call("我叫张三", config);
-agent.call("我叫什么名字？", config);  // 输出: "你叫张三"`}
-</Code>
-
-**生产环境**：使用 `RedisSaver`、`MongoSaver` 等持久化存储替代 `MemorySaver`。
-
-### Hooks（钩子）
-
-Hooks 允许在 Agent 执行的关键点插入自定义逻辑。
-
-#### Hook 类型与使用
-
-<Code
-  language="java"
-  title="Hook 使用示例" sourceUrl="https://github.com/alibaba/spring-ai-alibaba/tree/v2.1.0.1/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/tutorials/AgentsExample.java"
->
-{`import com.alibaba.cloud.ai.graph.agent.hook.*;
-import com.alibaba.cloud.ai.graph.agent.hook.messages.MessagesModelHook;
-import com.alibaba.cloud.ai.graph.agent.hook.messages.AgentCommand;
-import com.alibaba.cloud.ai.graph.agent.hook.messages.UpdatePolicy;
-
-// 1. AgentHook - 在 Agent 开始/结束时执行，每次Agent调用只会运行一次
-@HookPositions({HookPosition.BEFORE_AGENT, HookPosition.AFTER_AGENT})
-public class LoggingHook extends AgentHook {
-    @Override
-    public String getName() { return "logging"; }
-
-    @Override
-    public CompletableFuture<Map<String, Object>> beforeAgent(OverAllState state, RunnableConfig config) {
-        System.out.println("Agent 开始执行");
-        return CompletableFuture.completedFuture(Map.of());
-    }
-
-    @Override
-    public CompletableFuture<Map<String, Object>> afterAgent(OverAllState state, RunnableConfig config) {
-        System.out.println("Agent 执行完成");
-        return CompletableFuture.completedFuture(Map.of());
-    }
-}
-
-// 2. MessagesModelHook - 在模型调用前后执行（例如：消息修剪），专门用于操作消息列表，使用更简单，更推荐。区别于AgentHook，MessagesModelHook在一次agent调用中可能会调用多次，也就是每次 reasoning-acting 迭代都会执行
-@HookPositions({HookPosition.BEFORE_MODEL})
-public class MessageTrimmingHook extends MessagesModelHook {
-    private static final int MAX_MESSAGES = 10;
-
-    @Override
-    public String getName() {
-        return "message_trimming";
-    }
-
-    @Override
-    public AgentCommand beforeModel(List<Message> previousMessages, RunnableConfig config) {
-        if (previousMessages.size() > MAX_MESSAGES) {
-            // 只保留最后 MAX_MESSAGES 条消息
-            List<Message> trimmedMessages = previousMessages.subList(
-                previousMessages.size() - MAX_MESSAGES, 
-                previousMessages.size()
-            );
-            return new AgentCommand(trimmedMessages, UpdatePolicy.REPLACE);
-        }
-        // 消息数量未超过限制，直接返回原消息列表
-        return new AgentCommand(previousMessages);
-    }
-}`}
-</Code>
-
-**Hook 执行位置**：
-- `BEFORE_AGENT` / `AFTER_AGENT`：Agent 整体执行前后
-- `BEFORE_MODEL` / `AFTER_MODEL`：Agent Loop 循环过程中，每次模型调用前后
-
-### Interceptors（拦截器）
-
-Interceptors 提供更细粒度的控制，可以拦截和修改模型调用和工具执行。
-
-#### 使用示例
-
-<Code
-  language="java"
-  title="Interceptor 使用示例" sourceUrl="https://github.com/alibaba/spring-ai-alibaba/tree/v2.1.0.1/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/tutorials/AgentsExample.java"
->
-{`import com.alibaba.cloud.ai.graph.agent.interceptor.*;
-
-// ModelInterceptor - 内容安全检查
-public class GuardrailInterceptor extends ModelInterceptor {
-    @Override
-    public ModelResponse interceptModel(ModelRequest request, ModelCallHandler handler) {
-        // 前置：检查输入
-        if (containsSensitiveContent(request.getMessages())) {
-        	return ModelResponse.of(AssistantMessage.builder().content("检测到不适当的内容").build());
-        }
-
-        // 执行调用
-        ModelResponse response = handler.call(request);
-
-        // 后置：检查输出
-        return sanitizeIfNeeded(response);
-    }
-}
-
-// ToolInterceptor - 监控和错误处理
-public class ToolMonitoringInterceptor extends ToolInterceptor {
-    @Override
-    public ToolCallResponse interceptToolCall(ToolCallRequest request, ToolCallHandler handler) {
-        long startTime = System.currentTimeMillis();
-        try {
-            ToolCallResponse response = handler.call(request);
-            logSuccess(request, System.currentTimeMillis() - startTime);
-            return response;
-        } catch (Exception e) {
-            logError(request, e, System.currentTimeMillis() - startTime);
-            return ToolCallResponse.error(request.getToolCall(),
-                "工具执行遇到问题，请稍后重试");
-        }
-    }
-}
-
-// 组合使用
-ReactAgent agent = ReactAgent.builder()
-    .name("my_agent")
-    .model(chatModel)
-    .interceptors(new GuardrailInterceptor(), new LoggingInterceptor(), new ToolMonitoringInterceptor())
-    .saver(new MemorySaver())
-    .build();`}
-</Code>
-
-**常见用途**：
-- **ModelInterceptor**：内容安全、动态提示、日志记录、性能监控
-- **ToolInterceptor**：错误重试、权限检查、结果缓存、审计日志
-
-### 控制与流式输出
-
-#### 迭代控制
-
-通过 Hooks 控制 Agent 的执行迭代，防止无限循环或过度成本。
-
-<Code
-  language="java"
-  title="使用 ModelCallLimitHook 限制模型调用次数" sourceUrl="https://github.com/alibaba/spring-ai-alibaba/tree/v2.1.0.1/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/tutorials/AgentsExample.java"
->
-{`import com.alibaba.cloud.ai.graph.agent.hook.modelcalllimit.ModelCallLimitHook;
-import com.alibaba.cloud.ai.graph.checkpoint.savers.MemorySaver;
-
-// 使用内置的 ModelCallLimitHook 限制模型调用次数
-ReactAgent agent = ReactAgent.builder()
-    .name("my_agent")
-    .model(chatModel)
-    .hooks(ModelCallLimitHook.builder().runLimit(5).build())  // 限制最多调用 5 次
-    .saver(new MemorySaver())
-    .build();`}
-</Code>
-
-<Code
-  language="java"
-  title="自定义停止条件 Hook" sourceUrl="https://github.com/alibaba/spring-ai-alibaba/tree/v2.1.0.1/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/tutorials/AgentsExample.java"
->
-{`import com.alibaba.cloud.ai.graph.agent.hook.ModelHook;
-import com.alibaba.cloud.ai.graph.agent.hook.HookPosition;
-import com.alibaba.cloud.ai.graph.agent.hook.HookPositions;
-import com.alibaba.cloud.ai.graph.agent.hook.JumpTo;
-import org.springframework.ai.chat.messages.AssistantMessage;
-
-// 自定义停止条件：基于状态判断是否继续
-@HookPositions({HookPosition.BEFORE_MODEL})
-public class CustomStopConditionHook extends ModelHook {
-
-    @Override
-    public String getName() {
-        return "custom_stop_condition";
-    }
-
-    @Override
-    public CompletableFuture<Map<String, Object>> beforeModel(OverAllState state, RunnableConfig config) {
-        // 检查是否找到答案，展示使用 OverAllState
-        boolean answerFound = (Boolean) state.value("answer_found").orElse(false);
-        // 检查错误次数，展示使用 RunnableConfig
-        int errorCount = (Integer) config.context().get("error_count").orElse(0);
-
-        // 找到答案或错误过多时停止
-        if (answerFound || errorCount > 3) {
-            List<Message> messages = new ArrayList<>();
-            messages.add(new AssistantMessage(
-                answerFound ? "已找到答案，Agent 执行完成。"
-                            : "错误次数过多 (" + errorCount + ")，Agent 执行终止。"
-            ));
-            // the messages will be appended to the original message list context.
-            return CompletableFuture.completedFuture(Map.of("messages", messages));
-        }
-
-        return CompletableFuture.completedFuture(Map.of());
-    }
-
-}
-
-// 使用自定义停止条件
-ReactAgent agent = ReactAgent.builder()
-    .name("my_agent")
-    .model(chatModel)
-    .hooks(new CustomStopConditionHook())
-    .saver(new MemorySaver())
-    .build();`}
-</Code>
-
-#### 类型化运行事件
-
-`agent.streamEvents(input, config, options)` 返回 `Flux<RunEvent>`。显示模型文本时读取 `RunEvent.ModelDelta.text()` 并按 `modelCallId()` 合并片段。读取完整模型消息和用量时使用 `MODEL_COMPLETED`，每轮 Agent 可能调用模型多次。根 `RUN_COMPLETED` 携带整次运行的最终状态。
+根据调用方需要的结果选入口。同一条用户请求通常只执行一次，选用相应的调用方式即可。
+
+| 需要什么 | 调用方式 |
+| --- | --- |
+| 最终答复 | `agent.call(input, config)` 返回 `AssistantMessage`，可用 `getText()` 读取。 |
+| 消息和业务状态 | `agent.invoke(input, config)` 返回 `Optional<OverAllState>`，用 `state.value("messages")` 等方法读取所需的键。 |
+| 模型片段、工具和执行状态 | 使用 [`streamEvents`](#类型化运行事件)。 |
+| 等待人工审批时读取暂停信息 | 使用 `invokeAndGetOutput(input, config)`，检查结果是否为 `InterruptionMetadata`，用其中的中断 ID 恢复。 [人工审批与续跑](../advanced/human-in-the-loop.md) |
+| 已校验的 Java 对象 | 配置 `outputType(...)` 并使用 [`callStructured`](#结构化输出)。 |
+
+使用 `RunnableConfig` 为这次调用传入会话标识和应用提供的信息。下面是读取完整状态的例子。
 
 ```java
-var config = RunnableConfig.builder().threadId("stock-42").build();
-var options = StreamOptions.defaults().withNested(true);
-Flux<RunEvent> events = agent.streamEvents("How many items are available?", config, options);
+import com.alibaba.cloud.ai.graph.RunnableConfig;
 
-events.subscribe(event -> {
-    if (event.data() instanceof RunEvent.ModelDelta delta && delta.text() != null) {
-        System.out.print(delta.text());
-    }
-}, error -> System.err.println(error.getMessage()));
+var config = RunnableConfig.builder()
+        .threadId("inventory-session-42")
+        .addMetadata("tenantId", "warehouse-east")
+        .build();
+var state = agent.invoke("SKU-42 还有多少库存？", config).orElseThrow();
+state.value("messages").ifPresent(System.out::println);
 ```
 
-应用要同时观察模型、工具和子 Agent 时，用 `eventRun` 共享一次执行，并在 `start()` 前注册所需视图。工具和自定义进度通道需在 `StreamOptions` 中显式开启。开启嵌套事件后，按作用域分组渲染子运行的文本，避免把不同调用拼成同一条回复。
+应用应在身份校验后设置租户等元数据。要跨调用保留进度，接着配置 Saver。
 
-[可运行的 AgentEventStreamingExample](https://github.com/alibaba/spring-ai-alibaba/blob/main/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/tutorials/AgentEventStreamingExample.java) · [Graph 事件协议和订阅选项](../../graph-core/core/streaming.md#类型化运行事件)
+## 续聊、检查点与长期记忆
 
-#### 流式输出
+```java
+import com.alibaba.cloud.ai.graph.RunnableConfig;
+import com.alibaba.cloud.ai.graph.checkpoint.savers.MemorySaver;
 
-使用 `agent.stream()` 时，应用通过 `StreamingOutput` 读取模型、工具和 Hook 节点输出。
+var conversationalAgent = ReactAgent.builder()
+        .name("inventory_conversation")
+        .model(chatModel)
+        .tools(stockTool)
+        .saver(MemorySaver.builder().build())
+        .build();
 
-**使用 OutputType 区分输出类型**：
+var thread = RunnableConfig.builder().threadId("inventory-session-42").build();
+conversationalAgent.call("查一下 SKU-42 的库存。", thread);
+var followUp = conversationalAgent.call("刚才查了哪个商品？", thread);
+System.out.println(followUp.getText());
+```
 
-通过 `OutputType` 枚举可以区分不同节点的输出，以及判断是流式增量内容还是完成输出：
+两次调用复用同一个 Agent、Saver 和 `threadId`。为不同会话分配不同的 `threadId`。示例里的 `MemorySaver` 随进程退出而丢失数据。
 
-| OutputType | 说明 |
-|------------|------|
-| `AGENT_MODEL_STREAMING` | 模型推理的流式增量内容 |
-| `AGENT_MODEL_FINISHED` | 模型推理完成，完整消息可从运行终态中的 `messages` 读取 |
-| `AGENT_TOOL_STREAMING` | 工具调用的流式增量内容 |
-| `AGENT_TOOL_FINISHED` | 工具调用完成 |
-| `AGENT_HOOK_STREAMING` | Hook 节点的流式增量内容 |
-| `AGENT_HOOK_FINISHED` | Hook 节点完成 |
+| 应用需求 | 配置入口 |
+| --- | --- |
+| 保存对话和执行位置，重启后继续 | 选择持久化 Saver。为已有 `2.1.0.0` 存储启用大状态优化前，按迁移步骤切换写入格式。 [检查点与恢复](/docs/frameworks/graph-core/core/persistence) · [存量迁移](/docs/frameworks/graph-core/core/checkpoint-rolling-upgrade) |
+| 让模型在授权范围内按需召回跨会话信息 | 使用 Store 和作用域内存工具，由应用维护租户和用户命名空间。 [长期记忆](../advanced/memory.md) |
+| 保存用户偏好并处理审批后重试 | 使用 JDBC 支持的 `PreferenceMemory`。它支持版本检查和幂等回执。 [记忆示例](https://github.com/alibaba/spring-ai-alibaba/blob/v2.1.0.1/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/advanced/MemoryExample.java) |
+| 在 Graph 的模型节点管理会话消息 | 使用 Spring AI Session Memory，并为模型节点设置会话 ID。 [Session Memory](memory.md) |
 
-:::tip
-- 对于 Hook 等通常非流式的节点，直接使用 `AGENT_HOOK_FINISHED` 读取内容即可
-- 并非所有节点输出都有意义，尤其是 Hook 节点可能产生无效输出，建议通过 `OutputType` 进行过滤
-:::
+## 工具权限与人工审批
 
-<Code
-  language="java"
-  title="流式输出示例" sourceUrl="https://github.com/alibaba/spring-ai-alibaba/tree/v2.1.0.1/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/tutorials/AgentsExample.java"
->
-{`import reactor.core.publisher.Flux;
-import com.alibaba.cloud.ai.graph.NodeOutput;
-import com.alibaba.cloud.ai.graph.streaming.StreamingOutput;
-import com.alibaba.cloud.ai.graph.streaming.OutputType;
+为工具发放应用侧权限时，通过 `toolPermissionPolicy(...)` 配有序规则。下面允许查询库存，其他工具调用按默认拒绝处理。工具仍需通过 `tools(...)` 注册。
 
-Flux<NodeOutput> stream = agent.stream("复杂任务");
-stream.subscribe(
-    output -> {
-        // 检查是否为 StreamingOutput 类型
-        if (output instanceof StreamingOutput streamingOutput) {
-            OutputType type = streamingOutput.getOutputType();
-            
-            // 处理模型推理的流式输出
-            if (type == OutputType.AGENT_MODEL_STREAMING && streamingOutput.message() != null) {
-                // 流式增量内容，逐步显示
-                System.out.print(streamingOutput.message().getText());
-            } else if (type == OutputType.AGENT_MODEL_FINISHED) {
-                // 模型推理完成，可获取完整响应
-                System.out.println("\\n模型输出完成");
+```java
+import com.alibaba.cloud.ai.graph.agent.permission.ToolPermissionPolicy;
+import com.alibaba.cloud.ai.graph.agent.permission.ToolPermissionPolicy.Decision;
+import com.alibaba.cloud.ai.graph.agent.permission.ToolPermissionPolicy.Rule;
+
+var permissionPolicy = ToolPermissionPolicy.ordered(
+        Decision.DENY,
+        Rule.tool("lookup_stock", Decision.ALLOW));
+
+var guardedAgent = ReactAgent.builder()
+        .name("guarded_inventory")
+        .model(chatModel)
+        .tools(stockTool)
+        .toolPermissionPolicy(permissionPolicy)
+        .build();
+```
+
+规则按声明顺序匹配。需要人工决定的工具使用 `Decision.REVIEW`，配置 Saver 并走审批与恢复流程。接入审批界面时，用原 `threadId` 与中断 ID 提交决定。修改工具参数后的调用仍会检查权限。 [权限、审批与恢复](../advanced/human-in-the-loop.md) · [可运行的权限示例](https://github.com/alibaba/spring-ai-alibaba/blob/v2.1.0.1/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/advanced/ToolPermissionsExample.java)
+
+## 结构化输出
+
+当下游代码需要 Java 对象时，用 `outputType(...)` 声明结果类型，再用 `callStructured(...)` 获取校验后的结果。普通 `call(...)` 的返回类型仍是 `AssistantMessage`。
+
+```java
+record ContactInfo(String name, String email) {
+}
+
+var extractor = ReactAgent.builder()
+        .name("contact_extractor")
+        .model(chatModel)
+        .outputType(ContactInfo.class)
+        .build();
+var contact = extractor.callStructured(
+        "提取联系人：李明，邮箱 li@example.com。", ContactInfo.class);
+System.out.println(contact.email());
+```
+
+默认策略按模型和 Schema 选择原生结构化输出、工具或提示词。需要定制字段约束时使用 `outputSchema(...)` 传入 JSON Schema。需要暂停等待审批时，先用图输出接口处理暂停和恢复，再从本次输出读取结构化结果。 [策略、校验与纠错](structured-output.md) · [发布版示例](https://github.com/alibaba/spring-ai-alibaba/blob/v2.1.0.1/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/tutorials/StructuredOutputExample.java)
+
+## 类型化运行事件
+
+`streamEvents` 返回 Reactor 的 `Flux<RunEvent>`。下面使用已有的 `agent` 和 `config`，按模型调用 ID 显示非空文本片段。
+
+```java
+import com.alibaba.cloud.ai.graph.streaming.RunEvent;
+import com.alibaba.cloud.ai.graph.streaming.StreamOptions;
+
+agent.streamEvents("查一下 SKU-42 的库存。", config, StreamOptions.defaults())
+        .doOnNext(event -> {
+            if (event.data() instanceof RunEvent.ModelDelta delta && delta.text() != null) {
+                System.out.printf("[%s] %s%n", delta.modelCallId(), delta.text());
             }
-            
-            // 处理节点输出中的工具完成消息
-            if (type == OutputType.AGENT_TOOL_FINISHED) {
-                System.out.println("工具调用完成: " + output.node());
-            }
-            
-            // 对于 Hook 节点，通常只关注完成事件（如果Hook没有有效输出可以忽略）
-            if (type == OutputType.AGENT_HOOK_FINISHED) {
-                System.out.println("Hook 执行完成: " + output.node());
-            }
-        }
-    },
-    error -> System.err.println("错误: " + error),
-    () -> System.out.println("Agent 执行完成")
-);`}
-</Code>
+        })
+        .blockLast();
+```
 
-#### 消息类型识别
+默认选项提供根运行生命周期和模型消息。UI 可以按 `modelCallId` 合并片段，用 `MODEL_COMPLETED` 读取一次模型调用的最终消息和用量，用根 `RUN_COMPLETED` 获取整次执行的状态。要观察工具、子 Agent 和其他事件，按需选择 `StreamOptions`。
 
-`StreamingOutput.message()` 返回的消息有多种类型，需要结合 `OutputType` 和消息元数据进行区分处理：
+每次订阅 `streamEvents` 都会启动一次执行。需要让多个视图观察同一次执行时，使用 `eventRun`。 [类型化事件与单次执行的多个视图](https://github.com/alibaba/spring-ai-alibaba/blob/v2.1.0.1/docs/streaming-events.md) · [Agent 流式示例](https://github.com/alibaba/spring-ai-alibaba/blob/v2.1.0.1/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/tutorials/AgentEventStreamingExample.java)
 
-| OutputType | 消息类型 | 判断条件 | 说明 |
-|------------|----------|----------|------|
-| `AGENT_MODEL_STREAMING` / `AGENT_MODEL_FINISHED` | 模型普通响应 | `AssistantMessage` 且 `metadata.reasoningContent` 为空 | 模型的实际回复内容，通过 `getText()` 获取 |
-| `AGENT_MODEL_STREAMING` / `AGENT_MODEL_FINISHED` | 模型 Thinking | `AssistantMessage` 且 `metadata.reasoningContent` 不为空 | 模型的思考过程（如 DeepSeek 等支持 Thinking 的模型） |
-| `AGENT_MODEL_FINISHED` | 工具调用请求 | `AssistantMessage` 且 `hasToolCalls()` 为 `true` | 模型请求调用工具，包含工具名称和参数 |
-| `AGENT_TOOL_FINISHED` | 工具响应结果 | `ToolResponseMessage` | 工具执行后的返回结果 |
+## 根据业务选择下一步
 
-<Code
-  language="java"
-  title="消息类型识别示例" sourceUrl="https://github.com/alibaba/spring-ai-alibaba/tree/v2.1.0.1/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/tutorials/AgentsExample.java"
->
-{`import org.springframework.ai.chat.messages.Message;
-import org.springframework.ai.chat.messages.AssistantMessage;
-import org.springframework.ai.chat.messages.ToolResponseMessage;
+| 遇到的情况 | 推荐的配置或示例 |
+| --- | --- |
+| 对话太长，或需要给主备模型设置不同的输入预算 | 配置 `ContextWindowPolicy` 和模型路由。需要跨恢复保留摘要时配置会话压缩；大工具结果可按页归档。 [上下文工程](../advanced/context-engineering.md#context-management) |
+| 工具太多，模型只需要看到相关工具 | 配置工具筛选或 `DeferredToolCatalog`，先发现工具，再按需加载定义。需要按任务读取技能时使用 Skills。 [延迟加载工具](../advanced/context-engineering.md#deferred-tools) · [Skills](skills.md) |
+| 子 Agent 只应收到少量业务字段 | 通过 `AgentToolContext` 声明可转发的字段和返回值。需要监督者、路由或并行协作时，使用多智能体模式。 [委派给子 Agent](../advanced/agent-tool.md) · [多智能体](../advanced/multi-agent.md) |
+| 回答必须基于业务知识库 | 把检索器接到工具或 Graph 检索节点。 [Agentic RAG](../advanced/rag.md) · [百炼 RAG 示例](https://github.com/alibaba/spring-ai-alibaba/tree/v2.1.0.1/examples/bailian-rag) |
+| 需要根据请求改写模型参数、提示或工具行为 | 在指定生命周期添加 Hook。在单次模型或工具调用前后使用 Interceptor。 [Hooks 与拦截器](hooks.md) |
+| 需要处理图片、音频或生成多模态制品 | 使用支持相应媒体的模型，并按工作流保存和读取制品。 [多模态指南](/docs/frameworks/multimodality) |
 
-// 结合 OutputType 和消息类型进行处理
-if (output instanceof StreamingOutput streamingOutput) {
-    OutputType type = streamingOutput.getOutputType();
-    Message message = streamingOutput.message();
-    
-    // 处理模型流式输出
-    if (type == OutputType.AGENT_MODEL_STREAMING) {
-        if (message instanceof AssistantMessage assistantMessage) {
-            // 检查是否为 Thinking 消息
-            Object reasoningContent = assistantMessage.getMetadata().get("reasoningContent");
-            if (reasoningContent != null && !reasoningContent.toString().isEmpty()) {
-                System.out.print("[Thinking] " + reasoningContent);
-            } else {
-                // 普通模型响应（增量内容）
-                System.out.print(assistantMessage.getText());
-            }
-        }
-    }
-    // 处理模型输出完成
-    else if (type == OutputType.AGENT_MODEL_FINISHED) {
-        if (message instanceof AssistantMessage assistantMessage) {
-            if (assistantMessage.hasToolCalls()) {
-                // 工具调用请求
-                assistantMessage.getToolCalls().forEach(toolCall -> {
-                    System.out.println("[Tool Call] " + toolCall.name() + ": " + toolCall.arguments());
-                });
-            } else {
-                // 模型完整响应
-                System.out.println("\\n[Model Finished]");
-            }
-        }
-    }
-    // 处理工具执行结果
-    else if (type == OutputType.AGENT_TOOL_FINISHED) {
-        if (message instanceof ToolResponseMessage toolResponse) {
-            toolResponse.getResponses().forEach(response -> {
-                System.out.println("[Tool Result] " + response.name() + ": " + response.responseData());
-            });
-        }
-    }
-}`}
-</Code>
-
-:::tip
-- **先判断 OutputType**：通过 `OutputType` 先确定是模型输出、工具输出还是 Hook 输出，再处理具体消息
-- **Thinking 消息**：部分模型（如 DeepSeek-R1）支持输出思考过程，通过 `metadata.reasoningContent` 获取
-- **工具调用**：工具调用请求通常在 `AGENT_MODEL_FINISHED` 阶段出现，此时 `hasToolCalls()` 返回 `true`
-- **流式 vs 完成**：`STREAMING` 阶段内容是增量的，`FINISHED` 阶段可获取完整消息或执行结果
-:::
-
-更多关于 Graph 底层流式输出机制，请参考 [Graph 流式输出](/docs/frameworks/graph-core/core/streaming)。
-
-## 下一步
-
-- 学习 [多 Agent 编排](../advanced/multi-agent.md) 构建复杂系统
-- 探索 [Graph API](../advanced/workflow.md) 实现自定义工作流
-- 查看 [工具开发](./tools.md) 扩展 Agent 能力
-- 参考 [示例项目](https://github.com/spring-ai-alibaba/examples) 获取实践指导
+[查看 2.1.0.1 的 Agent 示例源码](https://github.com/alibaba/spring-ai-alibaba/blob/v2.1.0.1/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/tutorials/AgentsExample.java) · [完整发行说明](https://github.com/alibaba/spring-ai-alibaba/releases/tag/v2.1.0.1)
