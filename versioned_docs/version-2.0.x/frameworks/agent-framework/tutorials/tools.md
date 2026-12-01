@@ -1213,16 +1213,18 @@ agent.call("question", config);`}
 
 ### Memory（存储）
 
-使用存储访问跨对话的持久数据。在 Spring AI Alibaba 中，你可以使用 checkpointer 来实现长期记忆。
+`RedisSaver` 按 `threadId` 保存和恢复 Agent 检查点。同一个 `threadId` 可以续聊，不同 `threadId` 各自保留会话状态。
+
+跨会话共享用户资料时，由 `saveUserInfoTool` 和 `getUserInfoTool` 读写同一份业务数据。下面的示例假设应用提供了这两个工具，并在授权后用同一个用户标识读写记录。更多示例见[长期记忆](../advanced/memory.md)。
 
 <Code
   language="java"
   title="使用 Memory 存储示例" sourceUrl="https://github.com/alibaba/spring-ai-alibaba/tree/v2.0.3.0/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/tutorials/ToolsExample.java"
 >
-{`import com.alibaba.cloud.ai.graph.checkpoint.savers.RedisSaver;
+{`import com.alibaba.cloud.ai.graph.checkpoint.savers.redis.RedisSaver;
 
-// 配置持久化存储
-RedisSaver redisSaver = new RedisSaver(redissonClient);
+// 将各会话的检查点保存在 Redis 中
+RedisSaver redisSaver = RedisSaver.builder().redisson(redissonClient).build();
 
 // 创建带有持久化记忆的 Agent
 ReactAgent agent = ReactAgent.builder()
@@ -1232,14 +1234,14 @@ ReactAgent agent = ReactAgent.builder()
     .saver(redisSaver)
     .build();
 
-// 第一个会话：保存用户信息
+// 第一个会话：工具将用户信息写入业务存储
 RunnableConfig config1 = RunnableConfig.builder()
     .threadId("session_1")
     .build();
 
 agent.call("Save user: userid: abc123, name: Foo, age: 25, email: foo@example.com", config1);
 
-// 第二个会话：获取用户信息
+// 第二个会话：工具从同一业务存储读取用户信息
 RunnableConfig config2 = RunnableConfig.builder()
     .threadId("session_2")
     .build();
