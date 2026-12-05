@@ -91,153 +91,146 @@ List<StoreItem> items = store.searchItems(
 
 下面的示例展示了如何创建一个工具，让 Agent 能够查询用户信息。
 
+将代码保存为 `ReadMemoryExample.java`。在已配置支持工具调用的 `ChatModel` 的应用中，调用 `ReadMemoryExample.readMemory(chatModel, new MemoryStore())`。本节的三个工具示例都通过方法参数传入模型和存储。
+
+Agent 通过 `AGENT_CONFIG_CONTEXT_KEY` 将 `RunnableConfig` 注入工具的 `ToolContext`。工具从该配置取得调用时设置的 `Store`；不能使用字符串 `"config"` 作为键。
+
 <Code
   language="java"
   title="在工具中读取长期记忆示例" sourceUrl="https://github.com/alibaba/spring-ai-alibaba/tree/v1.1.2.2/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/advanced/MemoryExample.java"
 >
-{`import com.alibaba.cloud.ai.graph.agent.ReactAgent;
-import com.alibaba.cloud.ai.graph.RunnableConfig;
+{`import com.alibaba.cloud.ai.graph.RunnableConfig;
+import com.alibaba.cloud.ai.graph.agent.ReactAgent;
 import com.alibaba.cloud.ai.graph.checkpoint.savers.MemorySaver;
-import com.alibaba.cloud.ai.graph.store.stores.MemoryStore;
+import com.alibaba.cloud.ai.graph.exception.GraphRunnerException;
+import com.alibaba.cloud.ai.graph.store.Store;
 import com.alibaba.cloud.ai.graph.store.StoreItem;
+import com.alibaba.cloud.ai.graph.store.stores.MemoryStore;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.function.FunctionToolCallback;
 
-import java.util.*;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.function.BiFunction;
 
-// 定义请求和响应记录
-public record GetMemoryRequest(List<String> namespace, String key) {}
-public record MemoryResponse(String message, Map<String, Object> value) {}
+import static com.alibaba.cloud.ai.graph.agent.tools.ToolContextConstants.AGENT_CONFIG_CONTEXT_KEY;
 
-// 创建内存存储
-MemoryStore store = new MemoryStore();
+public class ReadMemoryExample {
+    public record GetMemoryRequest(List<String> namespace, String key) {}
+    public record MemoryResponse(String message, Map<String, Object> value) {}
 
-// 向存储中写入示例数据
-Map<String, Object> userData = new HashMap<>();
-userData.put("name", "张三");
-userData.put("language", "中文");
+    public static void readMemory(ChatModel chatModel, MemoryStore memoryStore)
+            throws GraphRunnerException {
+        // 向传入的存储中写入示例数据。
+        Map<String, Object> userData = Map.of("name", "张三", "language", "中文");
+        memoryStore.putItem(StoreItem.of(List.of("users"), "user_123", userData));
 
-StoreItem userItem = StoreItem.of(List.of("users"), "user_123", userData);
-store.putItem(userItem);
+        BiFunction<GetMemoryRequest, ToolContext, MemoryResponse> getUserInfoFunction =
+            (request, context) -> {
+                RunnableConfig runnableConfig = (RunnableConfig) context.getContext()
+                    .get(AGENT_CONFIG_CONTEXT_KEY);
+                Store toolStore = runnableConfig.store();
+                Optional<StoreItem> item = toolStore.getItem(request.namespace(), request.key());
+                return new MemoryResponse(
+                    item.isPresent() ? "找到用户信息" : "未找到用户",
+                    item.map(StoreItem::getValue).orElse(Map.of())
+                );
+            };
 
-// 创建获取用户信息的工具
-BiFunction<GetMemoryRequest, ToolContext, MemoryResponse> getUserInfoFunction =
-    (request, context) -> {
-        RunnableConfig runnableConfig = (RunnableConfig) context.getContext().get("config");
-        Store store = runnableConfig.store();
-        Optional<StoreItem> itemOpt = store.getItem(request.namespace(), request.key());
-        if (itemOpt.isPresent()) {
-            Map<String, Object> value = itemOpt.get().getValue();
-            return new MemoryResponse("找到用户信息", value);
-        }
-        return new MemoryResponse("未找到用户", Map.of());
-    };
+        ToolCallback getUserInfoTool = FunctionToolCallback.builder("getUserInfo", getUserInfoFunction)
+            .description("查询用户信息")
+            .inputType(GetMemoryRequest.class)
+            .build();
 
-ToolCallback getUserInfoTool = FunctionToolCallback.builder("getUserInfo", getUserInfoFunction)
-    .description("查询用户信息")
-    .inputType(GetMemoryRequest.class)
-    .build();
+        ReactAgent agent = ReactAgent.builder()
+            .name("memory_agent")
+            .model(chatModel)
+            .tools(getUserInfoTool)
+            .saver(new MemorySaver())
+            .build();
 
-// 创建Agent
-ReactAgent agent = ReactAgent.builder()
-    .name("memory_agent")
-    .model(chatModel)
-    .tools(getUserInfoTool)
-    .saver(new MemorySaver())
-    .build();
+        RunnableConfig config = RunnableConfig.builder()
+            .threadId("session_001")
+            .addMetadata("user_id", "user_123")
+            .store(memoryStore)
+            .build();
 
-// 创建内存存储
-MemoryStore store = new MemoryStore();
-// 向存储中写入示例数据
-Map<String, Object> userData = new HashMap<>();
-userData.put("name", "张三");
-userData.put("language", "中文");
-
-StoreItem userItem = StoreItem.of(List.of("users"), "user_123", userData);
-store.putItem(userItem);
-
-// 运行Agent
-RunnableConfig config = RunnableConfig.builder()
-    .threadId("session_001")
-    .addMetadata("user_id", "user_123")
-    .store(store)
-    .build();
-
-agent.invoke("查询用户信息，namespace=['users'], key='user_123'", config);`}
+        agent.invoke("查询用户信息，namespace=['users'], key='user_123'", config);
+    }
+}`}
 </Code>
 
 ## 在工具中写入长期记忆
 
-下面的示例展示了如何创建一个更新用户信息的工具。
+下面的示例展示了如何创建一个更新用户信息的工具。将代码保存为 `WriteMemoryExample.java`，调用 `WriteMemoryExample.writeMemory(chatModel, new MemoryStore())`。
 
 <Code
   language="java"
   title="在工具中写入长期记忆示例" sourceUrl="https://github.com/alibaba/spring-ai-alibaba/tree/v1.1.2.2/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/advanced/MemoryExample.java"
 >
-{`import com.alibaba.cloud.ai.graph.agent.ReactAgent;
-import com.alibaba.cloud.ai.graph.RunnableConfig;
+{`import com.alibaba.cloud.ai.graph.RunnableConfig;
+import com.alibaba.cloud.ai.graph.agent.ReactAgent;
 import com.alibaba.cloud.ai.graph.checkpoint.savers.MemorySaver;
-import com.alibaba.cloud.ai.graph.store.stores.MemoryStore;
+import com.alibaba.cloud.ai.graph.exception.GraphRunnerException;
+import com.alibaba.cloud.ai.graph.store.Store;
 import com.alibaba.cloud.ai.graph.store.StoreItem;
+import com.alibaba.cloud.ai.graph.store.stores.MemoryStore;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.function.FunctionToolCallback;
 
-import java.util.*;
+import java.util.List;
+import java.util.Map;
 import java.util.function.BiFunction;
 
-// 定义请求记录
-public record SaveMemoryRequest(List<String> namespace, String key, Map<String, Object> value) {}
-public record MemoryResponse(String message, Map<String, Object> value) {}
+import static com.alibaba.cloud.ai.graph.agent.tools.ToolContextConstants.AGENT_CONFIG_CONTEXT_KEY;
 
-// 创建内存存储
-MemoryStore store = new MemoryStore();
+public class WriteMemoryExample {
+    public record SaveMemoryRequest(List<String> namespace, String key, Map<String, Object> value) {}
+    public record MemoryResponse(String message, Map<String, Object> value) {}
 
-// 创建保存用户信息的工具
-BiFunction<SaveMemoryRequest, ToolContext, MemoryResponse> saveUserInfoFunction =
-    (request, context) -> {
-        RunnableConfig runnableConfig = (RunnableConfig) context.getContext().get("config");
-        Store store = runnableConfig.store();
-        StoreItem item = StoreItem.of(request.namespace(), request.key(), request.value());
-        store.putItem(item);
-        return new MemoryResponse("成功保存用户信息", request.value());
-    };
+    public static void writeMemory(ChatModel chatModel, MemoryStore memoryStore)
+            throws GraphRunnerException {
+        BiFunction<SaveMemoryRequest, ToolContext, MemoryResponse> saveUserInfoFunction =
+            (request, context) -> {
+                RunnableConfig runnableConfig = (RunnableConfig) context.getContext()
+                    .get(AGENT_CONFIG_CONTEXT_KEY);
+                Store toolStore = runnableConfig.store();
+                toolStore.putItem(StoreItem.of(request.namespace(), request.key(), request.value()));
+                return new MemoryResponse("成功保存用户信息", request.value());
+            };
 
-ToolCallback saveUserInfoTool = FunctionToolCallback.builder("saveUserInfo", saveUserInfoFunction)
-    .description("保存用户信息")
-    .inputType(SaveMemoryRequest.class)
-    .build();
+        ToolCallback saveUserInfoTool = FunctionToolCallback.builder("saveUserInfo", saveUserInfoFunction)
+            .description("保存用户信息")
+            .inputType(SaveMemoryRequest.class)
+            .build();
 
-// 创建Agent
-ReactAgent agent = ReactAgent.builder()
-    .name("save_memory_agent")
-    .model(chatModel)
-    .tools(saveUserInfoTool)
-    .saver(new MemorySaver())
-    .build();
+        ReactAgent agent = ReactAgent.builder()
+            .name("save_memory_agent")
+            .model(chatModel)
+            .tools(saveUserInfoTool)
+            .saver(new MemorySaver())
+            .build();
 
-// 创建内存存储
-MemoryStore store = new MemoryStore();
-RunnableConfig config = RunnableConfig.builder()
-    .threadId("session_001")
-    .addMetadata("user_id", "user_123")
-    .store(store)
-    .build();
+        RunnableConfig config = RunnableConfig.builder()
+            .threadId("session_001")
+            .addMetadata("user_id", "user_123")
+            .store(memoryStore)
+            .build();
 
-// 运行Agent
-agent.invoke(
-    "我叫张三，请保存我的信息。使用 saveUserInfo 工具，namespace=['users'], key='user_123', value={'name': '张三'}",
-    config
-);
+        agent.invoke(
+            "我叫张三，请保存我的信息。使用 saveUserInfo 工具，namespace=['users'], key='user_123', value={'name': '张三'}",
+            config
+        );
 
-// 可以直接访问存储获取值
-Optional<StoreItem> savedItem = store.getItem(List.of("users"), "user_123");
-if (savedItem.isPresent()) {
-    Map<String, Object> savedValue = savedItem.get().getValue();
+        // 可以直接访问同一个存储，读取工具保存的数据。
+        memoryStore.getItem(List.of("users"), "user_123")
+            .ifPresent(item -> System.out.println(item.getValue()));
+    }
 }`}
 </Code>
 
@@ -270,7 +263,6 @@ ModelHook memoryInterceptor = new ModelHook() {
     public String getName() {
         return "memory_interceptor";
     }
-
 
     @Override
     public HookPosition[] getHookPositions() {
@@ -418,7 +410,6 @@ ModelHook combinedMemoryHook = new ModelHook() {
         return "combined_memory";
     }
 
-
     @Override
     public HookPosition[] getHookPositions() {
         return new HookPosition[]{HookPosition.BEFORE_MODEL};
@@ -525,90 +516,97 @@ agent.invoke("根据我的职业和今天的工作，给我一些建议。", con
 
 ## 跨会话记忆
 
-同一用户在不同会话中应该能够访问相同的长期记忆。
+同一用户在不同会话中可以通过共享的存储访问相同的长期记忆。将代码保存为 `CrossSessionMemoryExample.java`，调用 `CrossSessionMemoryExample.crossSessionMemory(chatModel, new MemoryStore())`。
+
+这个示例在同一进程内使用两个不同的 `threadId`，并把同一个 `MemoryStore` 传入两次调用。`MemorySaver` 按 `threadId` 保存各自的对话状态，`MemoryStore` 则按 `namespace` 和 `key` 共享数据。`MemoryStore` 只保存内存数据，进程重启后会丢失；需要重启后仍保留数据时，应使用持久化的 `Store` 实现。
 
 <Code
   language="java"
   title="跨会话记忆示例" sourceUrl="https://github.com/alibaba/spring-ai-alibaba/tree/v1.1.2.2/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/advanced/MemoryExample.java"
 >
-{`import com.alibaba.cloud.ai.graph.agent.ReactAgent;
-import com.alibaba.cloud.ai.graph.RunnableConfig;
+{`import com.alibaba.cloud.ai.graph.RunnableConfig;
+import com.alibaba.cloud.ai.graph.agent.ReactAgent;
 import com.alibaba.cloud.ai.graph.checkpoint.savers.MemorySaver;
+import com.alibaba.cloud.ai.graph.exception.GraphRunnerException;
 import com.alibaba.cloud.ai.graph.store.Store;
-import com.alibaba.cloud.ai.graph.store.stores.MemoryStore;
 import com.alibaba.cloud.ai.graph.store.StoreItem;
+import com.alibaba.cloud.ai.graph.store.stores.MemoryStore;
+import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.function.FunctionToolCallback;
 
-import java.util.*;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.function.BiFunction;
 
-// 定义请求和响应记录
-record SaveMemoryRequest(List<String> namespace, String key, Map<String, Object> value) {}
-record GetMemoryRequest(List<String> namespace, String key) {}
-record MemoryResponse(String message, Map<String, Object> value) {}
+import static com.alibaba.cloud.ai.graph.agent.tools.ToolContextConstants.AGENT_CONFIG_CONTEXT_KEY;
 
-// 创建记忆存储和工具
-MemoryStore memoryStore = new MemoryStore();
+public class CrossSessionMemoryExample {
+    public record SaveMemoryRequest(List<String> namespace, String key, Map<String, Object> value) {}
+    public record GetMemoryRequest(List<String> namespace, String key) {}
+    public record MemoryResponse(String message, Map<String, Object> value) {}
 
-ToolCallback saveMemoryTool = FunctionToolCallback.builder("saveMemory",
-    (BiFunction<SaveMemoryRequest, ToolContext, MemoryResponse>) (request, context) -> {
-        StoreItem item = StoreItem.of(request.namespace(), request.key(), request.value());
-        RunnableConfig runnableConfig = (RunnableConfig) context.getContext().get("config");
-        Store store = runnableConfig.store();
-        store.putItem(item);
-        return new MemoryResponse("已保存", request.value());
-    })
-    .description("保存到长期记忆")
-    .inputType(SaveMemoryRequest.class)
-    .build();
+    public static void crossSessionMemory(ChatModel chatModel, MemoryStore memoryStore)
+            throws GraphRunnerException {
+        ToolCallback saveMemoryTool = FunctionToolCallback.builder("saveMemory",
+            (BiFunction<SaveMemoryRequest, ToolContext, MemoryResponse>) (request, context) -> {
+                RunnableConfig runnableConfig = (RunnableConfig) context.getContext()
+                    .get(AGENT_CONFIG_CONTEXT_KEY);
+                Store toolStore = runnableConfig.store();
+                toolStore.putItem(StoreItem.of(request.namespace(), request.key(), request.value()));
+                return new MemoryResponse("已保存", request.value());
+            })
+            .description("保存到长期记忆")
+            .inputType(SaveMemoryRequest.class)
+            .build();
 
-ToolCallback getMemoryTool = FunctionToolCallback.builder("getMemory",
-    (BiFunction<GetMemoryRequest, ToolContext, MemoryResponse>) (request, context) -> {
-        RunnableConfig runnableConfig = (RunnableConfig) context.getContext().get("config");
-        Store store = runnableConfig.store();
-        Optional<StoreItem> itemOpt = store.getItem(request.namespace(), request.key());
-        return new MemoryResponse(
-            itemOpt.isPresent() ? "找到" : "未找到",
-            itemOpt.map(StoreItem::getValue).orElse(Map.of())
+        ToolCallback getMemoryTool = FunctionToolCallback.builder("getMemory",
+            (BiFunction<GetMemoryRequest, ToolContext, MemoryResponse>) (request, context) -> {
+                RunnableConfig runnableConfig = (RunnableConfig) context.getContext()
+                    .get(AGENT_CONFIG_CONTEXT_KEY);
+                Store toolStore = runnableConfig.store();
+                Optional<StoreItem> item = toolStore.getItem(request.namespace(), request.key());
+                return new MemoryResponse(
+                    item.isPresent() ? "找到" : "未找到",
+                    item.map(StoreItem::getValue).orElse(Map.of())
+                );
+            })
+            .description("从长期记忆获取")
+            .inputType(GetMemoryRequest.class)
+            .build();
+
+        ReactAgent agent = ReactAgent.builder()
+            .name("session_agent")
+            .model(chatModel)
+            .tools(saveMemoryTool, getMemoryTool)
+            .saver(new MemorySaver())
+            .build();
+
+        // 会话 1：保存用户的语言偏好。
+        RunnableConfig session1 = RunnableConfig.builder()
+            .threadId("session_morning")
+            .addMetadata("user_id", "user_003")
+            .store(memoryStore)
+            .build();
+        agent.invoke(
+            "请记住我偏好中文。用 saveMemory 保存，namespace=['preferences'], key='user_003_preference', value={'language': '中文'}。",
+            session1
         );
-    })
-    .description("从长期记忆获取")
-    .inputType(GetMemoryRequest.class)
-    .build();
 
-ReactAgent agent = ReactAgent.builder()
-    .name("session_agent")
-    .model(chatModel)
-    .tools(saveMemoryTool, getMemoryTool)
-    .saver(new MemorySaver())
-    .build();
-
-// 会话1：保存信息
-RunnableConfig session1 = RunnableConfig.builder()
-    .threadId("session_morning")
-    .addMetadata("user_id", "user_003")
-    .store(memoryStore)
-    .build();
-
-agent.invoke(
-    "记住我的密码是 secret123。用 saveMemory 保存，namespace=['credentials'], key='user_003_password', value={'password': 'secret123'}。",
-    session1
-);
-
-// 会话2：检索信息（不同的线程，同一用户）
-RunnableConfig session2 = RunnableConfig.builder()
-    .threadId("session_afternoon")
-    .addMetadata("user_id", "user_003")
-    .store(memoryStore)
-    .build();
-
-agent.invoke(
-    "我的密码是什么？用 getMemory 获取，namespace=['credentials'], key='user_003_password'。",
-    session2
-);
-// 长期记忆在不同会话间持久化`}
+        // 会话 2：使用不同的 threadId，并共享同一个 MemoryStore。
+        RunnableConfig session2 = RunnableConfig.builder()
+            .threadId("session_afternoon")
+            .addMetadata("user_id", "user_003")
+            .store(memoryStore)
+            .build();
+        agent.invoke(
+            "我偏好什么语言？用 getMemory 获取，namespace=['preferences'], key='user_003_preference'。",
+            session2
+        );
+    }
+}`}
 </Code>
 
 ## 用户偏好学习
@@ -639,7 +637,6 @@ ModelHook preferenceLearningHook = new ModelHook() {
     public String getName() {
         return "preference_learning";
     }
-
 
     @Override
     public HookPosition[] getHookPositions() {
@@ -709,4 +706,3 @@ if (savedPrefs.isPresent()) {
     // 偏好应该被保存到长期记忆中
 }`}
 </Code>
-

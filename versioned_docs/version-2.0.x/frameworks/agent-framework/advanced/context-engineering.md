@@ -73,7 +73,7 @@ keywords:
 
 在本指南中，你将看到频繁使用 Hook 和 Interceptor API 作为上下文工程的手段。
 
-## 模型上下文（Model Context）
+## 模型上下文（Model Context） {#model-context}
 
 控制每次模型调用中包含的内容——指令、可用工具、使用哪个模型以及输出格式。这些决策直接影响可靠性和成本。
 
@@ -478,29 +478,41 @@ class DynamicFormatInterceptor extends ModelInterceptor {
 }`}
 </Code>
 
-## 工具上下文（Tool Context）
+## 工具上下文（Tool Context） {#tool-context}
 
 控制工具可以访问和修改的内容。
 
 ### 工具中访问状态
 
+下面的工具类通过 `BiFunction` 接收业务请求和框架提供的 `ToolContext`。将它注册为 `FunctionToolCallback`，例如 `FunctionToolCallback.builder("stateful_tool", new StatefulTool()).description("读取上下文").inputType(StatefulTool.Request.class).build()`，再传给 Agent 的 `tools`。Agent 使用 `ToolContextConstants` 中的键注入状态和运行配置。
+
 <Code
   language="java"
   title="StatefulTool 工具中访问状态示例" sourceUrl="https://github.com/alibaba/spring-ai-alibaba/tree/v2.0.3.0/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/advanced/ContextEngineeringExample.java"
 >
-{`class StatefulTool implements Function<StatefulTool.Request, StatefulTool.Response> {
+{`import com.alibaba.cloud.ai.graph.OverAllState;
+import com.alibaba.cloud.ai.graph.RunnableConfig;
+import org.springframework.ai.chat.model.ToolContext;
+
+import java.util.Optional;
+import java.util.function.BiFunction;
+
+import static com.alibaba.cloud.ai.graph.agent.tools.ToolContextConstants.AGENT_CONFIG_CONTEXT_KEY;
+import static com.alibaba.cloud.ai.graph.agent.tools.ToolContextConstants.AGENT_STATE_CONTEXT_KEY;
+
+public class StatefulTool implements BiFunction<StatefulTool.Request, ToolContext, StatefulTool.Response> {
     public record Request(String query) {}
     public record Response(String result) {}
 
     @Override
     public Response apply(Request request, ToolContext toolContext) {
         // 从 Agent 持久状态读取信息
-        OverAllState currentState = (OverAllState) toolContext.getContext().get("state");
+        OverAllState currentState = (OverAllState) toolContext.getContext().get(AGENT_STATE_CONTEXT_KEY);
         // 'messages' can be any key persisted in short memory
         Optional<Object> messages = currentState.value("messages");
 
         // 从 Agent 运行上下文读取信息
-        RunnableConfig config = (RunnableConfig) toolContext.getContext().get("config");
+        RunnableConfig config = (RunnableConfig) toolContext.getContext().get(AGENT_CONFIG_CONTEXT_KEY);
         Optional<Object> userContext = config.metadata("user_context_key");
 
         // 使用状态信息处理请求
@@ -522,14 +534,21 @@ class DynamicFormatInterceptor extends ModelInterceptor {
   language="java"
   title="StateModifyingTool 工具修改状态示例" sourceUrl="https://github.com/alibaba/spring-ai-alibaba/tree/v2.0.3.0/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/advanced/ContextEngineeringExample.java"
 >
-{`class StateModifyingTool implements Function<StateModifyingTool.Request, StateModifyingTool.Response> {
+{`import org.springframework.ai.chat.model.ToolContext;
+
+import java.util.Map;
+import java.util.function.BiFunction;
+
+import static com.alibaba.cloud.ai.graph.agent.tools.ToolContextConstants.AGENT_STATE_FOR_UPDATE_CONTEXT_KEY;
+
+public class StateModifyingTool implements BiFunction<StateModifyingTool.Request, ToolContext, StateModifyingTool.Response> {
     public record Request(String data) {}
     public record Response(String status) {}
 
     @Override
     public Response apply(Request request, ToolContext toolContext) {
-        // 从 Agent 持久状态读取信息
-        Map<String, Object> extraState = (Map<String, Object>) toolContext.getContext().get("extraState");
+        // 取得本次工具调用的状态更新容器
+        Map<String, Object> extraState = (Map<String, Object>) toolContext.getContext().get(AGENT_STATE_FOR_UPDATE_CONTEXT_KEY);
 
         // 处理数据
         String processed = process(request.data());
@@ -547,7 +566,7 @@ class DynamicFormatInterceptor extends ModelInterceptor {
 }`}
 </Code>
 
-## 生命周期上下文（Lifecycle Context）
+## 生命周期上下文（Lifecycle Context） {#lifecycle-context}
 
 使用 Hook 在 Agent 生命周期的不同阶段执行操作。
 
