@@ -15,7 +15,6 @@ keywords: [短期记忆, Short-term Memory, 对话历史, 线程, Thread, Checkp
 ## 理解 ReactAgent 中的短期记忆
 Spring AI Alibaba 将短期记忆作为 Agent 状态的一部分进行管理。
 
-
 通过将这些存储在 Graph 的状态中，Agent 可以访问给定对话的完整上下文，同时保持不同对话之间的分离。状态使用 checkpointer 持久化到数据库（或内存），以便可以随时恢复线程。短期记忆在调用 Agent 或完成步骤（如工具调用）时更新，并在每个步骤开始时读取状态。
 
 ## 记忆带来的上下文过长问题
@@ -24,7 +23,6 @@ Spring AI Alibaba 将短期记忆作为 Agent 状态的一部分进行管理。
 即使你在使用的大模型上下文长度足够大，大多数模型在处理较长上下文时的表现仍然很差。因为很多模型会被过时或偏离主题的内容"分散注意力"。同时，过长的上下文，还会带来响应时间变长、Token 成本增加等问题。
 
 在 Spring AI ALibaba 中，ReactAgent 使用 [messages](./messages.md) 记录和传递上下文，其中包括指令（SystemMessage）和输入（UserMessage）。在 ReactAgent 中，消息（Message）在用户输入和模型响应之间交替，导致消息列表随着时间的推移变得越来越长。由于上下文窗口有限，许多应用程序可以从使用技术来移除或"忘记"过时信息中受益，即 “上下文工程”。
-
 
 ## 使用方法
 
@@ -500,56 +498,59 @@ System.out.println(finalResponse.getText());
 
 `toolContext` 参数从工具签名中隐藏（因此模型看不到它），但工具可以通过它访问状态。
 
+下面的例子读取 `RunnableConfig.metadata` 中的 `user_id`，这是本次调用的配置。通过 `AGENT_CONFIG_CONTEXT_KEY` 取得配置；要访问 Agent 的短期状态，则使用 `AGENT_STATE_CONTEXT_KEY`。将代码保存为 `UserInfoTool.java`，并在已配置支持工具调用的 `ChatModel` 的应用中调用 `UserInfoTool.readUserInfo(chatModel)`。
+
 <Code
   language="java"
   title="在工具中读取短期记忆示例" sourceUrl="https://github.com/alibaba/spring-ai-alibaba/tree/v1.1.2.2/examples/documentation/src/main/java/com/alibaba/cloud/ai/examples/documentation/framework/tutorials/MemoryExample.java"
 >
 {`import com.alibaba.cloud.ai.graph.RunnableConfig;
+import com.alibaba.cloud.ai.graph.agent.ReactAgent;
+import com.alibaba.cloud.ai.graph.checkpoint.savers.MemorySaver;
+import com.alibaba.cloud.ai.graph.exception.GraphRunnerException;
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.function.FunctionToolCallback;
-import org.springframework.ai.chat.model.ToolContext;
-import org.springframework.ai.chat.messages.AssistantMessage;
-import com.alibaba.cloud.ai.graph.checkpoint.savers.MemorySaver;
+
 import java.util.function.BiFunction;
 
-public class UserInfoTool implements BiFunction<String, ToolContext, String> {
+import static com.alibaba.cloud.ai.graph.agent.tools.ToolContextConstants.AGENT_CONFIG_CONTEXT_KEY;
+
+public class UserInfoTool implements BiFunction<UserInfoTool.Request, ToolContext, String> {
+    public record Request(String query) {}
 
     @Override
-    public String apply(String query, ToolContext toolContext) {
-        // 从上下文中获取用户信息
-        RunnableConfig config = (RunnableConfig) toolContext.getContext().get("config");
+    public String apply(Request request, ToolContext toolContext) {
+        // 从 Agent 注入的运行配置中获取用户信息。
+        RunnableConfig config = (RunnableConfig) toolContext.getContext().get(AGENT_CONFIG_CONTEXT_KEY);
         String userId = (String) config.metadata("user_id").orElse("");
-
-        if ("user_123".equals(userId)) {
-            return "用户是 John Smith";
-        } else {
-            return "未知用户";
-        }
+        return "user_123".equals(userId) ? "用户是 John Smith" : "未知用户";
     }
-}
 
-// 创建工具
-ToolCallback getUserInfoTool = FunctionToolCallback
-    .builder("get_user_info", new UserInfoTool())
-    .description("查找用户信息")
-    .inputType(String.class)
-    .build();
+    public static AssistantMessage readUserInfo(ChatModel chatModel) throws GraphRunnerException {
+        ToolCallback getUserInfoTool = FunctionToolCallback
+            .builder("get_user_info", new UserInfoTool())
+            .description("查找用户信息")
+            .inputType(Request.class)
+            .build();
 
-// 使用
-ReactAgent agent = ReactAgent.builder()
-    .name("my_agent")
-    .model(chatModel)
-    .tools(getUserInfoTool)
-    .saver(new MemorySaver())
-    .build();
+        ReactAgent agent = ReactAgent.builder()
+            .name("my_agent")
+            .model(chatModel)
+            .tools(getUserInfoTool)
+            .saver(new MemorySaver())
+            .build();
 
-RunnableConfig config = RunnableConfig.builder()
-    .threadId("1")
-    .addMetadata("user_id", "user_123")
-    .build();
+        RunnableConfig config = RunnableConfig.builder()
+            .threadId("1")
+            .addMetadata("user_id", "user_123")
+            .build();
 
-AssistantMessage response = agent.call("获取用户信息", config);
-System.out.println(response.getText());`}
+        return agent.call("获取用户信息", config);
+    }
+}`}
 </Code>
 
 #### 从工具写入短期记忆
@@ -583,17 +584,17 @@ public class DynamicPromptInterceptor extends ModelInterceptor {
         String systemPrompt = "你是一个有帮助的助手。称呼用户为 " + userName + "。";
 
         // 创建修改后的请求（示例），实际使用中需要根据具体 API 进行调整
-		SystemMessage enhancedSystemMessage;
-		if (request.getSystemMessage() == null) {
-			enhancedSystemMessage = new SystemMessage(systemPrompt);
-		} else {
-			enhancedSystemMessage = new SystemMessage(request.getSystemMessage().getText() + "\n\n" + systemPrompt);
-		}
+        SystemMessage enhancedSystemMessage;
+        if (request.getSystemMessage() == null) {
+            enhancedSystemMessage = new SystemMessage(systemPrompt);
+        } else {
+            enhancedSystemMessage = new SystemMessage(request.getSystemMessage().getText() + "\n\n" + systemPrompt);
+        }
 
-		// Create enhanced request
-		ModelRequest enhancedRequest = ModelRequest.builder(request)
-				.systemMessage(enhancedSystemMessage)
-				.build();
+        // Create enhanced request
+        ModelRequest enhancedRequest = ModelRequest.builder(request)
+                .systemMessage(enhancedSystemMessage)
+                .build();
 
         return handler.call(enhancedRequest);
     }
